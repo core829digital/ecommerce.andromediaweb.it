@@ -45,7 +45,7 @@ export function Resources() {
                         className="overflow-hidden"
                       >
                         <p className="micro-label mt-6">
-                          {checked} / {r.items.length} fatti
+                          {checked} su {r.items.length} completati
                         </p>
                         <ul className="mt-3 space-y-2">
                           {r.items.map((it, j) => {

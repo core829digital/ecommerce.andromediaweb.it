@@ -41,12 +41,12 @@ function PhaseCard({ p, compact }: { p: Phase; compact?: boolean }) {
       </p>
 
       <div className="relative mt-6 flex flex-col items-start gap-1.5 rounded-xl border border-border bg-muted/50 p-4 sm:flex-row sm:gap-3">
-        <span className="mt-0.5 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.14em]">In parole semplici</span>
+        <span className="mt-0.5 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.14em]">Per capirci</span>
         <p className="text-[14px] leading-snug">{p.simple}</p>
       </div>
 
       <div className="relative mt-auto pt-8">
-        <p className="micro-label mb-3">Cosa ricevi</p>
+        <p className="micro-label mb-3">Cosa ottieni</p>
         <ul className={cn("grid gap-x-6 gap-y-2.5", !compact && "sm:grid-cols-2")}>
           {p.deliverables.map((d) => (
             <li key={d} className="flex items-start gap-2.5 text-[14px]">
@@ -104,7 +104,7 @@ function PinnedMethod() {
               ))}
             </div>
             <p className="micro-label mt-14 flex items-center gap-3">
-              Continua a scorrere <Icon name="arrow-right" size={14} />
+              Scorri per esplorare le orbite <Icon name="arrow-right" size={14} />
             </p>
           </div>
           {method.phases.map((p) => (

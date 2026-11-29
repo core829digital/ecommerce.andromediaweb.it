@@ -43,7 +43,7 @@ function GrowthOrbit({ reduce }: { reduce: boolean }) {
         className="absolute right-0 top-[-14%] rounded-full border border-border bg-background/80 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur"
       >
         <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-foreground align-middle" />
-        Vendite in crescita
+        Fatturato in salita
       </motion.div>
     </div>
   );

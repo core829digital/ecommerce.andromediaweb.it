@@ -6,7 +6,7 @@ import { site, start } from "@/lib/content";
 /** Come cominciare: tre passi collegati da una linea di tracciamento. */
 export function Start() {
   return (
-    <section id="come-cominciare" className="scroll-mt-24 py-24 md:py-32">
+    <section id="primi-passi" className="scroll-mt-24 py-24 md:py-32">
       <div className="container-x">
         <SectionHead label={start.microLabel} title={start.title} />
         <div role="list" className="relative mt-14 grid gap-4 md:grid-cols-3">

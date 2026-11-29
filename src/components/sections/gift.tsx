@@ -21,7 +21,7 @@ export function Gift() {
             </div>
             <Reveal delay={0.15}>
               <div className="rounded-2xl border border-border bg-background/80 p-6 backdrop-blur md:p-8">
-                <p className="micro-label">Cosa analizziamo</p>
+                <p className="micro-label">Sotto la lente</p>
                 <ul className="mt-5 divide-y divide-border">
                   {gift.points.map((pt, i) => (
                     <li key={pt} className="flex items-center gap-4 py-4">
@@ -32,7 +32,7 @@ export function Gift() {
                   ))}
                 </ul>
                 <p className="mt-4 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                  <Icon name="shield" size={13} /> Gratis e senza impegno
+                  <Icon name="shield" size={13} /> Zero costi, zero vincoli
                 </p>
               </div>
             </Reveal>

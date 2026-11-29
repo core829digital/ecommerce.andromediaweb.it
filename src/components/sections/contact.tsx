@@ -75,8 +75,8 @@ export function Contact() {
                 <a href={site.contact.calendly} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 rounded-2xl border border-border p-4 transition-colors hover:border-foreground">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background"><Icon name="clock" size={16} /></span>
                   <span className="flex-1">
-                    <span className="block text-sm">Call gratuita di 30 minuti</span>
-                    <span className="block text-xs text-muted-foreground">Scegli giorno e ora su Calendly</span>
+                    <span className="block text-sm">Videochiamata di 30 minuti, offerta da noi</span>
+                    <span className="block text-xs text-muted-foreground">Prenoti tu, in due clic su Calendly</span>
                   </span>
                   <Icon name="arrow-up-right" size={15} />
                 </a>
