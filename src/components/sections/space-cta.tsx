@@ -1,0 +1,48 @@
+"use client";
+
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { CallButton } from "@/components/call-button";
+import { space } from "@/lib/content";
+
+const stars = Array.from({ length: 42 }, (_, i) => ({
+  x: (i * 37.7) % 100,
+  y: ((i * 53.3) % 90) + 2,
+  s: i % 7 === 0 ? 2 : 1,
+  o: 0.15 + ((i * 13) % 60) / 100,
+}));
+
+/** "Un giorno o giorno uno?": campo stellare di andromediaweb.it, testo guidato dallo scroll. */
+export function SpaceCta() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const titleOpacity = useTransform(scrollYProgress, [0.25, 0.5, 0.8], [0, 1, 1]);
+  const titleY = useTransform(scrollYProgress, [0.25, 0.55], [40, 0]);
+
+  return (
+    <div ref={ref} className={reduce ? "relative" : "relative h-[200vh]"}>
+      <div className={reduce ? "flex min-h-[70svh] items-center justify-center py-24" : "sticky top-0 flex h-svh items-center justify-center overflow-hidden"}>
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          {stars.map((s, i) => (
+            <motion.span
+              key={i}
+              className="absolute rounded-full bg-foreground"
+              style={{ left: `${s.x}%`, top: `${s.y}%`, height: s.s, width: s.s, opacity: s.o }}
+              animate={reduce ? undefined : { opacity: [s.o * 0.4, s.o, s.o * 0.4] }}
+              transition={{ repeat: Infinity, duration: 2.6 + (i % 5), ease: "easeInOut" }}
+            />
+          ))}
+        </div>
+        <motion.div style={reduce ? undefined : { opacity: titleOpacity, y: titleY }} className="relative z-10 flex flex-col items-center text-center">
+          <h2 className="font-heading text-[2.6rem] leading-[1.05] md:text-[4rem]">
+            {space.titleA}
+            <br />
+            <span className="text-muted-foreground">{space.titleB}</span>
+          </h2>
+          <CallButton label={space.button} href="#contatti" className="mt-10 h-14 px-9" />
+        </motion.div>
+      </div>
+    </div>
+  );
+}
