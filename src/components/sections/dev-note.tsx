@@ -23,8 +23,11 @@ export function DevNote() {
               href={devNote.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex h-11 shrink-0 items-center gap-3 self-start rounded-full border border-border px-6 text-xs transition-colors hover:border-foreground md:self-auto"
+              aria-label={`${devNote.cta} su WhatsApp`}
+              // verde WhatsApp (#25D366, hover #1EBE5A): unica eccezione alla palette monocromatica, richiesta dal committente
+              className="group inline-flex h-11 shrink-0 items-center gap-2.5 self-start rounded-full bg-[#25D366] px-6 text-xs font-medium text-white shadow-[0_8px_24px_-10px_#25D366] transition-colors hover:bg-[#1EBE5A] md:self-auto"
             >
+              <Icon name="whatsapp" size={17} />
               {devNote.cta}
               <Icon name="arrow-up-right" size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>

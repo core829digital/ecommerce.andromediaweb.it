@@ -62,7 +62,7 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 4. `Levers` (`#leve`)
 5. `Cases` (`#casi`) — "Progetti e Case Study di Successo", immagini **a colori**, nessun bottone "tutti i lavori".
 6. `Draft` (`#bozza`) — "Ti regaliamo la bozza del tuo e-commerce": nome shop + settore + stile → anteprima live; CTA WhatsApp con messaggio precompilato.
-7. `DevNote` — CTA "Scopri lo sviluppo" → WhatsApp `+393516728359`.
+7. `DevNote` — CTA "Scopri lo sviluppo" → WhatsApp `+393516728359`: pulsante **verde WhatsApp** (`#25D366`, hover `#1EBE5A`, testo bianco, icona whatsapp). Unica eccezione alla palette monocromatica, richiesta dal committente.
 8. `GrowthDemo`
 9. `Gift` (`#audit`) — "Il check-up del tuo shop / Gratis", CTA → `#analisi-preliminare`.
 10. `Start` — CTA "Fissa la tua analisi" → `#analisi-preliminare`.
