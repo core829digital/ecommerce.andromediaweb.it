@@ -26,7 +26,26 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const input =
   "h-12 w-full rounded-xl border border-border bg-transparent px-4 text-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-foreground";
 
-type Values = { site: string; revenue: string; difficulty: string; goal: string; phone: string; email: string; consent: boolean };
+type Values = {
+  site: string;
+  revenue: string;
+  /** Domanda 3: risposte scelte + riquadro "Altro" */
+  difficulty: string[];
+  difficultyOther: string;
+  /** Domanda 4: risposte scelte + riquadro "Altro" */
+  goal: string[];
+  goalOther: string;
+  phone: string;
+  email: string;
+  consent: boolean;
+};
+
+/** Risposte scelte + "Altro" in un unico testo, come lo legge il backoffice. */
+function compose(choices: string[], other: string): string {
+  const parts = [...choices];
+  if (other.trim()) parts.push(`Altro: ${other.trim()}`);
+  return parts.join(" · ");
+}
 
 /** Controllo lato client (lo stesso viene rifatto sul server). */
 function invalid(f: Field, v: Values): boolean {
@@ -36,9 +55,9 @@ function invalid(f: Field, v: Values): boolean {
     case "revenue":
       return !(analysis.revenueOptions as readonly string[]).includes(v.revenue);
     case "difficulty":
-      return v.difficulty.trim().length < 3;
+      return v.difficulty.length === 0 && v.difficultyOther.trim().length < 3;
     case "goal":
-      return v.goal.trim().length < 3;
+      return v.goal.length === 0 && v.goalOther.trim().length < 3;
     case "phone":
       return !PHONE_RE.test(v.phone.trim()) || v.phone.replace(/\D/g, "").length < 6;
     case "email":
@@ -48,11 +67,82 @@ function invalid(f: Field, v: Values): boolean {
   }
 }
 
+/**
+ * Domande 3 e 4: risposte da scegliere (anche più di una), stesso stile delle fasce di fatturato,
+ * più un riquadro "Altro" per scrivere liberamente.
+ */
+function ChoiceQuestion({
+  options,
+  selected,
+  onToggle,
+  other,
+  onOther,
+  invalid,
+  name,
+}: {
+  options: readonly string[];
+  selected: string[];
+  onToggle: (option: string) => void;
+  other: string;
+  onOther: (text: string) => void;
+  invalid: boolean;
+  name: string;
+}) {
+  const ring = invalid ? "border-foreground ring-2 ring-foreground/20" : "";
+  return (
+    <div className="space-y-4">
+      <p className="micro-label">{analysis.questions.multiHint}</p>
+      <div className={cn("grid gap-2 rounded-xl sm:grid-cols-2", invalid && "ring-2 ring-foreground/20")}>
+        {options.map((o) => {
+          const on = selected.includes(o);
+          return (
+            <button
+              key={o}
+              type="button"
+              role="checkbox"
+              aria-checked={on}
+              onClick={() => onToggle(o)}
+              className={cn(
+                "flex min-h-12 items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-left text-sm transition-colors",
+                on ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground"
+              )}
+            >
+              {o}
+              {on && <Icon name="check" size={15} className="shrink-0" />}
+            </button>
+          );
+        })}
+      </div>
+      <label className="block">
+        <span className="micro-label mb-2 block">{analysis.questions.other.label}</span>
+        <textarea
+          name={`${name}-altro`}
+          rows={3}
+          value={other}
+          onChange={(e) => onOther(e.target.value.slice(0, 1200))}
+          placeholder={analysis.questions.other.placeholder}
+          className={cn(input, "h-auto resize-y py-3", ring)}
+        />
+      </label>
+    </div>
+  );
+}
+
 export function AnalysisForm() {
   const reduce = useReducedMotion();
   const q = analysis.questions;
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState<Values>({ site: "", revenue: "", difficulty: "", goal: "", phone: "", email: "", consent: false });
+  const [values, setValues] = useState<Values>({
+    site: "",
+    revenue: "",
+    difficulty: [],
+    difficultyOther: "",
+    goal: [],
+    goalOther: "",
+    phone: "",
+    email: "",
+    consent: false,
+  });
   const [bad, setBad] = useState<Field[]>([]);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
@@ -67,13 +157,32 @@ export function AnalysisForm() {
       return;
     }
     const el = boxRef.current;
-    if (el && el.getBoundingClientRect().top < 80) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (!el) return;
+    if (el.getBoundingClientRect().top < 80) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    // Il primo campo della nuova domanda riceve il focus, senza far scorrere la pagina.
+    if (status !== "idle") return;
+    const t = window.setTimeout(() => {
+      el.querySelector<HTMLElement>("fieldset input, fieldset textarea, fieldset [role=radio], fieldset [role=checkbox]")?.focus({
+        preventScroll: true,
+      });
+    }, 380);
+    return () => window.clearTimeout(t);
   }, [step, status, reduce]);
   const total = STEPS.length;
   const last = step === total - 1;
 
   const set = <K extends keyof Values>(k: K, v: Values[K]) => {
     setValues((prev) => ({ ...prev, [k]: v }));
+    const field = (k === "difficultyOther" ? "difficulty" : k === "goalOther" ? "goal" : k) as Field;
+    setBad((b) => b.filter((x) => x !== field));
+  };
+
+  /** Seleziona/deseleziona una risposta delle domande 3 e 4. */
+  const toggle = (k: "difficulty" | "goal", option: string) => {
+    setValues((prev) => ({
+      ...prev,
+      [k]: prev[k].includes(option) ? prev[k].filter((o) => o !== option) : [...prev[k], option],
+    }));
     setBad((b) => b.filter((x) => x !== k));
   };
 
@@ -103,7 +212,16 @@ export function AnalysisForm() {
       const res = await fetch("/api/analisi", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, hp: hpRef.current?.value ?? "" }),
+        body: JSON.stringify({
+          site: values.site,
+          revenue: values.revenue,
+          difficulty: compose(values.difficulty, values.difficultyOther),
+          goal: compose(values.goal, values.goalOther),
+          phone: values.phone,
+          email: values.email,
+          consent: values.consent,
+          hp: hpRef.current?.value ?? "",
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: Field[] };
       if (res.ok && data.ok) {
@@ -187,7 +305,6 @@ export function AnalysisForm() {
           <div className="mt-6">
             {current.key === "site" && (
               <input
-                autoFocus
                 name="site"
                 inputMode="url"
                 autoComplete="url"
@@ -220,29 +337,15 @@ export function AnalysisForm() {
               </div>
             )}
 
-            {current.key === "difficulty" && (
-              <textarea
-                autoFocus
-                name="difficulty"
-                rows={4}
-                value={values.difficulty}
-                onChange={(e) => set("difficulty", e.target.value)}
-                placeholder={q.difficulty.placeholder}
-                aria-invalid={bad.includes("difficulty")}
-                className={cn(input, "h-auto resize-y py-3", ring("difficulty"))}
-              />
-            )}
-
-            {current.key === "goal" && (
-              <textarea
-                autoFocus
-                name="goal"
-                rows={4}
-                value={values.goal}
-                onChange={(e) => set("goal", e.target.value)}
-                placeholder={q.goal.placeholder}
-                aria-invalid={bad.includes("goal")}
-                className={cn(input, "h-auto resize-y py-3", ring("goal"))}
+            {(current.key === "difficulty" || current.key === "goal") && (
+              <ChoiceQuestion
+                options={q[current.key].options}
+                selected={values[current.key]}
+                onToggle={(o) => toggle(current.key as "difficulty" | "goal", o)}
+                other={current.key === "difficulty" ? values.difficultyOther : values.goalOther}
+                onOther={(t) => set(current.key === "difficulty" ? "difficultyOther" : "goalOther", t)}
+                invalid={bad.includes(current.key)}
+                name={current.key}
               />
             )}
 
@@ -252,7 +355,6 @@ export function AnalysisForm() {
                   <label className="block">
                     <span className="sr-only">{q.contact.phone}</span>
                     <input
-                      autoFocus
                       name="phone"
                       type="tel"
                       autoComplete="tel"

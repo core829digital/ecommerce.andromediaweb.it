@@ -23,8 +23,10 @@ export const site = {
     /** WhatsApp Business: stesso numero del telefono. */
     whatsapp: "https://wa.me/393516728359",
   },
-  /** Pagina del sondaggio "Analisi preliminare del tuo e-commerce". */
-  analysisHref: "/analisi-preliminare",
+  /** Sezione del sondaggio "Analisi preliminare del tuo e-commerce" nella landing (destinazione dei bottoni "Analisi"). */
+  analysisHref: "#analisi-preliminare",
+  /** Stesso sondaggio come pagina dedicata (link diretto per campagne e condivisioni). */
+  analysisPage: "/analisi-preliminare",
   legal: {
     piva: "02449760517",
     holder: "Andromeda di Toni Serban",
@@ -59,6 +61,13 @@ export const hero = {
     "Più visite giuste, più carrelli completati, più clienti che tornano. SEO, advertising, conversioni, email e intelligenza artificiale in un'unica orbita di crescita.",
   ctaPrimary: "Analisi Gratuita",
   ctaSecondary: "Casi di successo",
+  /** Grafica animata dell'hero (allineata alla griglia di sfondo). */
+  chart: {
+    label: "Fatturato in salita",
+    milestones: ["SEO", "Campagne", "Checkout"],
+    axisStart: "Oggi",
+    axisEnd: "12 mesi",
+  },
 };
 
 /** Le promesse ripetute in hero e in "Come cominciare". */
@@ -349,8 +358,31 @@ export const analysis = {
   questions: {
     site: { label: "Qual è il sito del tuo e-commerce?", placeholder: "www.iltuoshop.it" },
     revenue: { label: "Qual è il fatturato mensile indicativo?" },
-    difficulty: { label: "Qual è la tua principale difficoltà in questo momento?", placeholder: "Es. poche visite, tanti carrelli abbandonati, campagne che non rendono…" },
-    goal: { label: "Qual è il tuo obiettivo di crescita?", placeholder: "Es. raddoppiare gli ordini entro 6 mesi, aprire un nuovo mercato…" },
+    difficulty: {
+      label: "Qual è la tua principale difficoltà in questo momento?",
+      options: [
+        "Poche visite al sito",
+        "Tanti carrelli abbandonati",
+        "Pochi acquisti rispetto alle visite",
+        "Campagne pubblicitarie che non rendono",
+        "Clienti che non tornano a comprare",
+        "Poco tempo per gestire marketing e shop",
+      ],
+    },
+    goal: {
+      label: "Qual è il tuo obiettivo di crescita?",
+      options: [
+        "Aumentare il fatturato",
+        "Ricevere più ordini ogni mese",
+        "Aumentare il carrello medio",
+        "Più clienti che tornano a comprare",
+        "Vendere anche all'estero",
+        "Migliorare il ritorno delle campagne",
+      ],
+    },
+    /** Riquadro libero sotto le risposte delle domande 3 e 4. */
+    other: { label: "Altro", placeholder: "Altro: raccontaci con parole tue" },
+    multiHint: "Puoi scegliere più risposte.",
     contact: {
       label: "Lascia pure il tuo numero di telefono e la tua mail per essere ricontattato.",
       phone: "Numero di telefono",
@@ -363,8 +395,8 @@ export const analysis = {
   errors: {
     site: "Inserisci l'indirizzo del tuo e-commerce.",
     revenue: "Scegli una fascia di fatturato.",
-    difficulty: "Raccontaci la tua difficoltà principale (almeno 3 caratteri).",
-    goal: "Raccontaci il tuo obiettivo (almeno 3 caratteri).",
+    difficulty: "Scegli almeno una risposta oppure scrivila nel riquadro «Altro».",
+    goal: "Scegli almeno una risposta oppure scrivila nel riquadro «Altro».",
     phone: "Inserisci un numero di telefono valido.",
     email: "Inserisci un'email valida.",
     consent: "Serve il consenso al trattamento dei dati.",

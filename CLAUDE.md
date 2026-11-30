@@ -48,9 +48,14 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 
 ## Struttura pagina (`src/app/page.tsx`, in ordine)
 
-1. `Hero` — micro-label "Crescita E-Commerce"; CTA **Analisi Gratuita** → `/analisi-preliminare`, **Casi di successo** → `#casi`.
-   Grafico "Fatturato in salita": disegnato SULLA griglia di sfondo (stessa origine `inset-0` della sezione, passo `GRID = 72`).
-   I nodi (`NODES`, in celle) cadono sulle intersezioni (+0.5px = centro linea); curva monotona Fritsch–Carlson; visibile da `lg`.
+1. `Hero` — micro-label "Crescita E-Commerce"; CTA **Analisi Gratuita** → `#analisi-preliminare`, **Casi di successo** → `#casi`.
+   `GrowthChart` "Fatturato in salita", disegnato SULLA griglia di sfondo (stessa origine `inset-0` della sezione, passo `GRID = 72`):
+   - nodi in celle (`LAYOUTS`: 4 righe se l'hero è alto ≥ 860px, altrimenti 3) che cadono sulle intersezioni (+0.5px = centro linea);
+   - curva monotona Fritsch–Carlson (`monotone`), y esatta per ogni x (`yAt`), sincronia sulla lunghezza d'arco (`lengthFraction`);
+   - sequenza: asse (0.5s) → curva lineare 2.4s (da 0.9s) → area sfumata svelata con clipPath + linee verticali della griglia
+     che si accendono sotto la curva all'arrivo della punta → tappe `hero.chart.milestones` (onda + nodo + pillola) →
+     vertice con onde continue e pillola "Fatturato in salita" → luce che percorre la curva (`@keyframes aw-travel` + `offset-path`);
+   - reduced motion: stato finale statico; visibile da `lg`.
    Se si cambia `background-size` di `grid-bg`, aggiornare `GRID` in `hero.tsx`.
 2. `Marquee`
 3. `About` (`#chi-siamo`) — stat "24+ Brand che ci hanno scelto"; marquee loghi partner.
@@ -59,14 +64,16 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 6. `Draft` (`#bozza`) — "Ti regaliamo la bozza del tuo e-commerce": nome shop + settore + stile → anteprima live; CTA WhatsApp con messaggio precompilato.
 7. `DevNote` — CTA "Scopri lo sviluppo" → WhatsApp `+393516728359`.
 8. `GrowthDemo`
-9. `Gift` (`#audit`) — "Il check-up del tuo shop / Gratis", CTA → `/analisi-preliminare`.
-10. `Start` — CTA "Fissa la tua analisi" → `/analisi-preliminare`.
-11. `Resources` (`#risorse`) — "Per il tuo shop / Strumenti che puoi utilizzare immediatamente".
-12. `Faq` (`#faq`)
-13. `Guarantee` (`#garanzia`) — "Soddisfatti o continuiamo gratis finché non otteniamo risultati".
-14. `SpaceCta`
-15. `Contact` (`#contatti`) — modulo → `/api/contact`.
-16. `WhatsappBanner` — "Hai qualche domanda? Parliamone su WhatsApp".
+9. `Gift` (`#audit`) — "Il check-up del tuo shop / Gratis", CTA → `#analisi-preliminare`.
+10. `Start` — CTA "Fissa la tua analisi" → `#analisi-preliminare`.
+11. `AnalysisSection` (`#analisi-preliminare`) — sondaggio "Analisi preliminare del tuo e-commerce" dentro la landing
+    (destinazione di tutti i bottoni "Analisi": `site.analysisHref`).
+12. `Resources` (`#risorse`) — "Per il tuo shop / Strumenti che puoi utilizzare immediatamente".
+13. `Faq` (`#faq`)
+14. `Guarantee` (`#garanzia`) — "Soddisfatti o continuiamo gratis finché non otteniamo risultati".
+15. `SpaceCta`
+16. `Contact` (`#contatti`) — modulo → `/api/contact`.
+17. `WhatsappBanner` — "Hai qualche domanda? Parliamone su WhatsApp".
 
 Sezione **rimossa**: "Quattro orbite attorno al tuo shop" (`method.tsx` eliminato, voce "Metodo" tolta dal menu).
 
@@ -79,11 +86,16 @@ Sezione **rimossa**: "Quattro orbite attorno al tuo shop" (`method.tsx` eliminat
   In attesa: `public/works/{mountain-lab,riverbero-records,db-young}.jpg` (3:2, es. 1024×683) + testi in `content.ts`.
 - Dopo aver aggiunto i file serve un nuovo deploy (la pagina è statica).
 
-## Pagina `/analisi-preliminare`
+## Sondaggio "Analisi preliminare" (sezione nella landing + pagina `/analisi-preliminare`)
 
-- `src/app/analisi-preliminare/page.tsx` (header a capsula minimale, `Footer base="/"`) + `src/components/analysis/analysis-form.tsx`.
+- Componente unico `src/components/analysis/analysis-form.tsx`, usato da `sections/analysis-section.tsx` (landing, `#analisi-preliminare`)
+  e da `src/app/analisi-preliminare/page.tsx` (pagina dedicata per link diretti: `site.analysisPage`; header a capsula minimale, `Footer base="/"`).
 - Form a 5 step (una domanda per schermata, barra di avanzamento, Indietro/Avanti, validazione per step):
-  1. sito e-commerce · 2. fatturato (4 fasce, vedi `analysis.revenueOptions`) · 3. difficoltà · 4. obiettivo · 5. telefono + email + consenso privacy.
+  1. sito e-commerce · 2. fatturato (4 fasce, `analysis.revenueOptions`) ·
+  3. difficoltà e 4. obiettivo: risposte multiple (`questions.difficulty/goal.options`) + riquadro libero **"Altro"** —
+     valido se c'è almeno una scelta o "Altro" ≥ 3 caratteri; al server arriva un unico testo "scelta · scelta · Altro: …" ·
+  5. telefono + email + consenso privacy.
+- Nessun `autoFocus` (nella landing farebbe scorrere la pagina al caricamento): il focus passa al primo campo solo al cambio domanda.
 - Messaggio finale: `analysis.success` (testo esatto del committente).
 - Honeypot `hp`, validazione client + server.
 

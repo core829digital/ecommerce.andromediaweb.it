@@ -12,8 +12,8 @@ const description = "Cinque domande per l'analisi gratuita del tuo e-commerce: t
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: site.analysisHref },
-  openGraph: { type: "website", locale: "it_IT", url: `${site.url}${site.analysisHref}`, title, description },
+  alternates: { canonical: site.analysisPage },
+  openGraph: { type: "website", locale: "it_IT", url: `${site.url}${site.analysisPage}`, title, description },
 };
 
 /** Pagina del sondaggio collegata a tutti i bottoni "Analisi" della landing. */

@@ -10,6 +10,7 @@ import { DevNote } from "@/components/sections/dev-note";
 import { GrowthDemo } from "@/components/sections/growth-demo";
 import { Gift } from "@/components/sections/gift";
 import { Start } from "@/components/sections/start";
+import { AnalysisSection } from "@/components/sections/analysis-section";
 import { Resources } from "@/components/sections/resources";
 import { Faq } from "@/components/sections/faq";
 import { Guarantee } from "@/components/sections/guarantee";
@@ -32,6 +33,7 @@ export default function Page() {
         <GrowthDemo />
         <Gift />
         <Start />
+        <AnalysisSection />
         <Resources />
         <Faq />
         <Guarantee />

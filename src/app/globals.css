@@ -167,3 +167,26 @@ html.lenis body {
 .dark .partner-logo {
   filter: none;
 }
+
+/* Hero: punto luminoso che percorre la curva del fatturato (offset-path impostato inline) */
+@keyframes aw-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-travel {
+    display: none;
+  }
+}

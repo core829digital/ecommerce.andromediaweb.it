@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Icon } from "@/components/icons";
 import { CallButton } from "@/components/call-button";
 import { hero, offers, site } from "@/lib/content";
+import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -12,21 +13,40 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const GRID = 72;
 
 /**
- * Nodi del grafico in celle della griglia: [colonna, riga] relativi al primo nodo.
- * Pendenza crescente (1/3 → 1/2 → 1): il fatturato accelera.
+ * Nodi del grafico in celle della griglia: [colonna, riga] relativi al primo nodo (riga 0 = cima).
+ * Due varianti: 4 righe sugli schermi alti, 3 su quelli bassi (il grafico non invade il titolo).
+ * Pendenza crescente: il fatturato accelera. I nodi intermedi sono le tappe (`hero.chart.milestones`).
  */
-const NODES: ReadonlyArray<readonly [number, number]> = [
-  [0, 3],
-  [3, 2],
-  [5, 1],
-  [6, 0],
-];
+const LAYOUTS: Record<3 | 4, ReadonlyArray<readonly [number, number]>> = {
+  4: [
+    [0, 4],
+    [3, 3],
+    [5, 2],
+    [6, 1],
+    [7, 0],
+  ],
+  3: [
+    [0, 3],
+    [3, 2],
+    [5, 1],
+    [6, 0],
+  ],
+};
+
+/** Tempi della sequenza (secondi). */
+const AXIS_AT = 0.5;
+const DRAW_AT = 0.9;
+const DRAW_FOR = 2.4;
+
+type Pt = readonly [number, number];
+type Seg = { p0: Pt; c1: Pt; c2: Pt; p1: Pt };
 
 /**
- * Curva monotona (Fritsch–Carlson) che passa ESATTAMENTE per i punti dati,
- * senza oscillazioni: la linea tocca le intersezioni della griglia e sale sempre.
+ * Curva monotona (Fritsch–Carlson) che passa ESATTAMENTE per i nodi, senza oscillazioni.
+ * I punti di controllo hanno x equidistanti: dentro ogni segmento x è lineare nel parametro t,
+ * quindi la y della curva per una x qualsiasi si calcola in modo esatto (vedi `yAt`).
  */
-function monotonePath(pts: ReadonlyArray<readonly [number, number]>): string {
+function monotone(pts: ReadonlyArray<Pt>): Seg[] {
   const n = pts.length;
   const m: number[] = [];
   for (let i = 0; i < n - 1; i++) m.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
@@ -48,78 +68,296 @@ function monotonePath(pts: ReadonlyArray<readonly [number, number]>): string {
       t[i + 1] = tau * b * m[i];
     }
   }
-  let d = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 0; i < n - 1; i++) {
-    const [x0, y0] = pts[i];
-    const [x1, y1] = pts[i + 1];
-    const dx = (x1 - x0) / 3;
-    d += ` C${x0 + dx} ${y0 + t[i] * dx}, ${x1 - dx} ${y1 - t[i + 1] * dx}, ${x1} ${y1}`;
+  return pts.slice(0, -1).map((p0, i) => {
+    const p1 = pts[i + 1];
+    const dx = (p1[0] - p0[0]) / 3;
+    return { p0, c1: [p0[0] + dx, p0[1] + t[i] * dx], c2: [p1[0] - dx, p1[1] - t[i + 1] * dx], p1 };
+  });
+}
+
+const bez = (a: number, b: number, c: number, d: number, t: number) =>
+  (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d;
+
+const pathD = (segs: Seg[]) =>
+  segs.reduce((d, s) => `${d} C${s.c1[0]} ${s.c1[1]}, ${s.c2[0]} ${s.c2[1]}, ${s.p1[0]} ${s.p1[1]}`, `M${segs[0].p0[0]} ${segs[0].p0[1]}`);
+
+function yAt(segs: Seg[], x: number): number {
+  const s = segs.find((g) => x <= g.p1[0]) ?? segs[segs.length - 1];
+  const t = Math.min(1, Math.max(0, (x - s.p0[0]) / (s.p1[0] - s.p0[0])));
+  return bez(s.p0[1], s.c1[1], s.c2[1], s.p1[1], t);
+}
+
+/** Frazione di lunghezza della curva raggiunta a una certa x: sincronizza tutto con la punta della linea. */
+function lengthFraction(segs: Seg[]) {
+  const xs: number[] = [];
+  const ls: number[] = [];
+  let len = 0;
+  let prev: Pt | null = null;
+  for (const s of segs) {
+    for (let i = 0; i <= 48; i++) {
+      const t = i / 48;
+      const p: Pt = [bez(s.p0[0], s.c1[0], s.c2[0], s.p1[0], t), bez(s.p0[1], s.c1[1], s.c2[1], s.p1[1], t)];
+      if (prev) len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+      xs.push(p[0]);
+      ls.push(len);
+      prev = p;
+    }
   }
-  return d;
+  return (x: number) => {
+    const i = xs.findIndex((v) => v >= x);
+    return i < 0 ? 1 : ls[i] / len;
+  };
+}
+
+/** Etichetta a pillola: stesso stile della micro-label dell'hero. */
+function Pill({ children, delay, reduce, strong = false }: { children: React.ReactNode; delay: number; reduce: boolean; strong?: boolean }) {
+  return (
+    <motion.div
+      initial={reduce ? false : { opacity: 0, y: 8, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ delay, duration: 0.6, ease: EASE }}
+      className={cn(
+        "flex items-center gap-2 whitespace-nowrap rounded-full border bg-background/80 font-mono uppercase backdrop-blur",
+        strong ? "border-foreground px-4 py-2 text-[10px] tracking-[0.2em]" : "border-border px-3 py-1.5 text-[9px] tracking-[0.2em]"
+      )}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 /**
- * Grafico "fatturato in salita" disegnato SULLA griglia di sfondo dell'hero:
- * stessa origine (inset-0 della sezione) e stesso passo (72px), quindi ogni nodo
- * della linea cade su un'intersezione. Nessuna griglia propria.
+ * Grafico "Fatturato in salita" disegnato SULLA griglia di sfondo dell'hero (stessa origine e passo 72px):
+ * asse → curva tracciata → colonne della griglia che si accendono sotto la curva + area sfumata →
+ * tappe con onda ed etichetta all'arrivo della linea → vertice pulsante → luce che percorre la curva.
  */
-function GrowthOrbit({ reduce }: { reduce: boolean }) {
+function GrowthChart({ reduce }: { reduce: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const uid = useId().replace(/:/g, "");
+  const [size, setSize] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  const cols = Math.floor(width / GRID);
-  const lastCol = cols - 2; // una cella di respiro dal bordo destro
-  const firstCol = lastCol - NODES[NODES.length - 1][0];
+  const rows: 3 | 4 = size.h >= 860 ? 4 : 3;
+  const nodes = LAYOUTS[rows];
+  const span = nodes[nodes.length - 1][0];
+  const lastCol = Math.floor(size.w / GRID) - 2; // una cella di respiro dal bordo destro
+  const firstCol = lastCol - span;
   const topRow = 2; // sotto l'header a capsula
-  const ready = width > 0 && firstCol > 0;
-  // +0.5: centro della linea di 1px della griglia
-  const pts = NODES.map(([c, r]) => [(firstCol + c) * GRID + 0.5, (topRow + r) * GRID + 0.5] as const);
-  const end = pts[pts.length - 1];
+  const ready = size.w > 0 && firstCol > 0;
+
+  const geo = useMemo(() => {
+    if (!ready) return null;
+    // +0.5: centro della linea di 1px della griglia
+    const pts = nodes.map(([c, r]) => [(firstCol + c) * GRID + 0.5, (topRow + r) * GRID + 0.5] as const);
+    const segs = monotone(pts);
+    const d = pathD(segs);
+    const x0 = pts[0][0];
+    const end = pts[pts.length - 1];
+    const base = pts[0][1];
+    const frac = lengthFraction(segs);
+    const columns = Array.from({ length: span + 1 }, (_, i) => {
+      const x = (firstCol + i) * GRID + 0.5;
+      return { x, top: yAt(segs, x), at: DRAW_AT + DRAW_FOR * frac(x) };
+    }).filter((c) => base - c.top > 2);
+    const milestones = pts.slice(1, -1).map((p, i) => ({ p, at: DRAW_AT + DRAW_FOR * frac(p[0]), label: hero.chart.milestones[i] }));
+    return { d, area: `${d} L${end[0]} ${base} L${x0} ${base} Z`, x0, end, base, columns, milestones };
+  }, [ready, nodes, firstCol, span]);
+
+  const endAt = DRAW_AT + DRAW_FOR;
 
   return (
     <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
-      {ready && (
+      {geo && (
         <>
           <svg className="absolute inset-0 h-full w-full overflow-visible">
-            <motion.path
-              d={monotonePath(pts)}
-              fill="none"
+            <defs>
+              <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="currentColor" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+              </linearGradient>
+              <clipPath id={`${uid}-reveal`}>
+                <motion.rect
+                  x={geo.x0 - 1}
+                  y={0}
+                  height={size.h}
+                  initial={reduce ? false : { width: 0 }}
+                  animate={{ width: geo.end[0] - geo.x0 + 2 }}
+                  transition={{ delay: DRAW_AT, duration: DRAW_FOR, ease: "linear" }}
+                />
+              </clipPath>
+            </defs>
+
+            {/* asse di base, sulla linea della griglia */}
+            <motion.line
+              x1={geo.x0}
+              x2={geo.end[0]}
+              y1={geo.base}
+              y2={geo.base}
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeOpacity="0.3"
               initial={reduce ? false : { pathLength: 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 2.2, delay: 0.9, ease: EASE }}
+              transition={{ delay: AXIS_AT, duration: 0.6, ease: EASE }}
             />
+            {/* riferimento verticale del vertice */}
+            <motion.line
+              x1={geo.end[0]}
+              x2={geo.end[0]}
+              y1={geo.base}
+              y2={geo.end[1]}
+              stroke="currentColor"
+              strokeOpacity="0.25"
+              strokeDasharray="3 5"
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: endAt, duration: 0.6 }}
+            />
+
+            {/* area sotto la curva, svelata insieme alla linea */}
+            <path d={geo.area} fill={`url(#${uid}-area)`} clipPath={`url(#${uid}-reveal)`} />
+
+            {/* colonne della griglia che si "accendono" sotto la curva */}
+            {geo.columns.map((c) => (
+              <motion.line
+                key={c.x}
+                x1={c.x}
+                x2={c.x}
+                y1={geo.base}
+                y2={c.top}
+                stroke="currentColor"
+                strokeOpacity="0.18"
+                initial={reduce ? false : { pathLength: 0 }}
+                animate={{ pathLength: 1 }}
+                transition={{ delay: c.at, duration: 0.55, ease: EASE }}
+              />
+            ))}
+
+            {/* la curva del fatturato */}
+            <motion.path
+              d={geo.d}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ delay: DRAW_AT, duration: DRAW_FOR, ease: "linear" }}
+            />
+
+            {/* tappe: onda + nodo all'arrivo della linea */}
+            {geo.milestones.map((m) => (
+              <g key={m.label}>
+                {!reduce && (
+                  <motion.circle
+                    cx={m.p[0]}
+                    cy={m.p[1]}
+                    fill="none"
+                    stroke="currentColor"
+                    r={4}
+                    opacity={0}
+                    // il primo fotogramma è invisibile: niente anello prima che la linea arrivi
+                    animate={{ r: [4, 4, 18], opacity: [0, 0.5, 0] }}
+                    transition={{ delay: m.at, duration: 1.1, times: [0, 0.02, 1], ease: "easeOut" }}
+                  />
+                )}
+                <motion.circle
+                  cx={m.p[0]}
+                  cy={m.p[1]}
+                  r="3.5"
+                  fill="var(--background)"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  initial={reduce ? false : { scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ delay: m.at, type: "spring", stiffness: 420, damping: 18 }}
+                  style={{ transformBox: "fill-box", transformOrigin: "center" }}
+                />
+              </g>
+            ))}
+
+            {/* vertice: onde continue + punto pulsante */}
+            {!reduce &&
+              [0, 1].map((i) => (
+                <motion.circle
+                  key={i}
+                  cx={geo.end[0]}
+                  cy={geo.end[1]}
+                  fill="none"
+                  stroke="currentColor"
+                  r={5}
+                  opacity={0}
+                  animate={{ r: [5, 5, 26], opacity: [0, 0.45, 0] }}
+                  transition={{ delay: endAt + i * 1.2, duration: 2.4, times: [0, 0.02, 1], repeat: Infinity, ease: "easeOut" }}
+                />
+              ))}
             <motion.circle
-              cx={end[0]}
-              cy={end[1]}
+              cx={geo.end[0]}
+              cy={geo.end[1]}
               r="5"
               fill="currentColor"
               initial={reduce ? false : { scale: 0 }}
-              animate={{ scale: [1, 1.6, 1] }}
-              transition={{ delay: 3, duration: 2.4, repeat: Infinity }}
+              animate={reduce ? { scale: 1 } : { scale: [0, 1.35, 1] }}
+              transition={{ delay: endAt - 0.1, duration: 0.7, ease: EASE }}
               style={{ transformBox: "fill-box", transformOrigin: "center" }}
             />
           </svg>
-          <div className="absolute" style={{ left: end[0], top: end[1] - 22, transform: "translate(-100%, -100%)" }}>
-            <motion.div
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 2.6, duration: 0.8 }}
-              className="whitespace-nowrap rounded-full border border-border bg-background/80 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur"
-            >
-              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-foreground align-middle" />
-              Fatturato in salita
-            </motion.div>
+
+          {/* luce che percorre la curva, a ciclo continuo */}
+          {!reduce && (
+            <span
+              className="aw-travel absolute left-0 top-0 h-2 w-2 rounded-full bg-foreground shadow-[0_0_0_4px_oklch(0_0_0/8%),0_0_16px_2px_oklch(0_0_0/35%)] dark:shadow-[0_0_0_4px_oklch(1_0_0/10%),0_0_16px_2px_oklch(1_0_0/45%)]"
+              style={{
+                offsetPath: `path("${geo.d}")`,
+                offsetRotate: "0deg",
+                animation: `aw-travel 3.6s cubic-bezier(0.45, 0, 0.25, 1) ${endAt + 0.8}s infinite both`,
+              }}
+            />
+          )}
+
+          {/* etichette delle tappe, sopra-sinistra del nodo (zona libera: la curva sale verso destra) */}
+          {geo.milestones.map((m) => (
+            <div key={m.label} className="absolute" style={{ left: m.p[0] - 12, top: m.p[1] - 12, transform: "translate(-100%, -100%)" }}>
+              <Pill delay={m.at + 0.05} reduce={reduce}>
+                <span className="h-1 w-1 rounded-full bg-foreground" />
+                {m.label}
+              </Pill>
+            </div>
+          ))}
+
+          {/* vertice */}
+          <div className="absolute" style={{ left: geo.end[0] - 14, top: geo.end[1] - 18, transform: "translate(-100%, -100%)" }}>
+            <Pill delay={endAt + 0.2} reduce={reduce} strong>
+              <Icon name="trend" size={13} strokeWidth={1.75} />
+              {hero.chart.label}
+            </Pill>
           </div>
+
+          {/* etichette dell'asse */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: AXIS_AT + 0.4, duration: 0.6 }}
+            className="micro-label absolute !text-[9px]"
+            style={{ left: geo.x0, top: geo.base + 10 }}
+          >
+            {hero.chart.axisStart}
+          </motion.div>
+          <motion.div
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: endAt, duration: 0.6 }}
+            className="micro-label absolute !text-[9px]"
+            style={{ left: geo.end[0], top: geo.base + 10, transform: "translateX(-100%)" }}
+          >
+            {hero.chart.axisEnd}
+          </motion.div>
         </>
       )}
     </div>
@@ -140,7 +378,7 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute -top-40 left-1/2 h-[540px] w-[540px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,oklch(0_0_0/6%),transparent_70%)] dark:bg-[radial-gradient(circle,oklch(1_0_0/7%),transparent_70%)]"
       />
-      <GrowthOrbit reduce={reduce} />
+      <GrowthChart reduce={reduce} />
 
       <motion.div style={reduce ? undefined : { y, opacity }} className="container-x relative z-10 flex flex-1 flex-col justify-end pb-10 pt-36">
         <motion.p
