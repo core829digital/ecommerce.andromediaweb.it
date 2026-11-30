@@ -24,7 +24,7 @@ export function Start() {
           ))}
         </div>
         <Reveal>
-          <CallButton label={start.cta} href={site.contact.calendly} className="mt-14" />
+          <CallButton label={start.cta} href={site.analysisHref} className="mt-14" />
         </Reveal>
       </div>
     </section>

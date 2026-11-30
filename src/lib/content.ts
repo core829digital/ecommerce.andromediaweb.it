@@ -20,7 +20,11 @@ export const site = {
     city: "Foiano della Chiana (AR)",
     hours: "24/7",
     calendly: "https://calendly.com/toni-andromediaweb/30min",
+    /** WhatsApp Business: stesso numero del telefono. */
+    whatsapp: "https://wa.me/393516728359",
   },
+  /** Pagina del sondaggio "Analisi preliminare del tuo e-commerce". */
+  analysisHref: "/analisi-preliminare",
   legal: {
     piva: "02449760517",
     holder: "Andromeda di Toni Serban",
@@ -42,20 +46,19 @@ export const site = {
 export const nav = [
   { href: "#leve", label: "Cosa facciamo" },
   { href: "#casi", label: "Lavori" },
-  { href: "#metodo", label: "Metodo" },
   { href: "#audit", label: "Check-up" },
   { href: "#faq", label: "FAQ" },
 ] as const;
 
 export const hero = {
-  microLabel: "E-commerce Growth · Andromedia Web",
+  microLabel: "Crescita E-Commerce",
   titleA: "Fai crescere",
   // trattino non separabile (U+2011): "e-commerce" non va a capo su mobile
   titleB: "il tuo e‑commerce.",
   subtitle:
     "Più visite giuste, più carrelli completati, più clienti che tornano. SEO, advertising, conversioni, email e intelligenza artificiale in un'unica orbita di crescita.",
-  ctaPrimary: "Prenota l'audit gratuito",
-  ctaSecondary: "Guarda il metodo",
+  ctaPrimary: "Analisi Gratuita",
+  ctaSecondary: "Casi di successo",
 };
 
 /** Le promesse ripetute in hero e in "Come cominciare". */
@@ -78,9 +81,9 @@ export const marquee = [
 export const about = {
   microLabel: "Chi siamo",
   title: ["Un e-commerce online", "non basta. Deve vendere."],
-  body: "Andromedia Web è un'agenzia di marketing di Foiano della Chiana (AR). Per gli e-commerce lavoriamo su ciò che sposta i numeri: chi arriva sul sito, quanti comprano, quanto spendono e quanti tornano. Competenze diverse che lavorano insieme, una persona di riferimento per te e traguardi che si possono misurare.",
+  body: "Lavoriamo su ciò che sposta i numeri: chi arriva sul sito, quanti comprano, quanto spendono e quanti tornano. Competenze diverse che operano insieme, una persona di riferimento per te e traguardi che si possono misurare.",
   stats: [
-    { value: "13", label: "Brand che ci hanno scelto" },
+    { value: "24+", label: "Brand che ci hanno scelto" },
     { value: "6", label: "Competenze sotto lo stesso tetto" },
     { value: "24/7", label: "Assistenza dedicata" },
   ],
@@ -105,21 +108,26 @@ export const levers: { microLabel: string; title: string[]; items: Lever[]; note
   note: "Ogni leva ha un numero da migliorare. Partiamo da quelle che rendono di più, subito.",
 };
 
+/**
+ * Un caso studio. Solo `name` e `image` sono obbligatori: i campi testuali
+ * vengono mostrati solo se compilati. La card compare SOLO se il file
+ * indicato in `image` esiste in /public (vedi components/sections/cases.tsx).
+ */
 export type CaseStudy = {
   name: string;
-  url: string;
-  domain: string;
   image: string;
-  tagline: string;
-  summary: string;
-  did: string[];
-  tags: string[];
+  url?: string;
+  domain?: string;
+  tagline?: string;
+  summary?: string;
+  did?: string[];
+  tags?: string[];
 };
 
-/** Lavori reali dal portfolio di andromediaweb.it. */
-export const cases: { microLabel: string; title: string[]; items: CaseStudy[]; all: string; allHref: string } = {
+/** Lavori reali dal portfolio di andromediaweb.it. Immagini a colori. */
+export const cases: { microLabel: string; title: string[]; items: CaseStudy[] } = {
   microLabel: "Lavori",
-  title: ["Brand che abbiamo", "accompagnato online."],
+  title: ["Progetti e Case Study", "di Successo"],
   items: [
     {
       name: "Dottor Canapa",
@@ -141,56 +149,10 @@ export const cases: { microLabel: string; title: string[]; items: CaseStudy[]; a
       did: ["Consulenza marketing dedicata", "Intelligenza artificiale", "Grafiche e comunicazione", "Mail professionale"],
       tags: ["Marketing", "AI", "Grafiche"],
     },
-  ],
-  all: "Guarda tutti i lavori",
-  allHref: "https://www.andromediaweb.it/portfolio",
-};
-
-export type Phase = {
-  index: string;
-  name: string;
-  tagline: string;
-  body: string;
-  simple: string;
-  deliverables: string[];
-};
-
-export const method: { microLabel: string; title: string[]; phases: Phase[] } = {
-  microLabel: "Come lavoriamo",
-  title: ["Quattro orbite", "attorno al tuo shop."],
-  phases: [
-    {
-      index: "01",
-      name: "Analizzare",
-      tagline: "Prima i dati, poi le idee.",
-      body: "Studiamo il tuo shop, i tuoi clienti e i concorrenti. Misuriamo da dove arrivano le visite, dove si perdono e quanto vale ogni cliente.",
-      simple: "Niente interventi alla cieca: si parte dai numeri reali.",
-      deliverables: ["Audit completo dello shop", "Tracciamenti verificati", "Priorità ordinate per impatto"],
-    },
-    {
-      index: "02",
-      name: "Attrarre",
-      tagline: "Le persone giuste, al momento giusto.",
-      body: "SEO, Google Shopping, Meta Ads e social lavorano insieme per portare sul sito chi sta già cercando quello che vendi.",
-      simple: "Il tuo shop dove i tuoi clienti stanno già guardando.",
-      deliverables: ["Piano SEO e contenuti", "Campagne Google e Meta", "Calendario social"],
-    },
-    {
-      index: "03",
-      name: "Convertire",
-      tagline: "Ogni visita vale di più.",
-      body: "Rendiamo schede prodotto, carrello e checkout più chiari e veloci. Testiamo, misuriamo, teniamo solo ciò che funziona.",
-      simple: "Meno ostacoli tra il prodotto e il pagamento.",
-      deliverables: ["Analisi del funnel", "Test A/B continui", "Schede prodotto che vendono"],
-    },
-    {
-      index: "04",
-      name: "Fidelizzare",
-      tagline: "Chi ha comprato, ricompra.",
-      body: "Email, automazioni e community trasformano il primo acquisto in una relazione. È la crescita che costa meno.",
-      simple: "Un cliente che torna vale più di uno nuovo da conquistare.",
-      deliverables: ["Flussi email automatici", "Segmentazione dei clienti", "Report mensile chiaro"],
-    },
+    // Nuovi casi: immagini e testi da fornire (file in /public/works/…).
+    { name: "Mountain Lab", image: "/works/mountain-lab.jpg" },
+    { name: "Riverbero Records", image: "/works/riverbero-records.jpg" },
+    { name: "DB Young", image: "/works/db-young.jpg" },
   ],
 };
 
@@ -215,12 +177,12 @@ export const devNote = {
   title: "Sviluppiamo anche e-commerce su misura.",
   body: "Se il tuo negozio online non esiste ancora, o va rifatto, lo progettiamo e sviluppiamo noi: già pronto per crescere dal primo giorno.",
   cta: "Scopri lo sviluppo",
-  href: "https://www.andromediaweb.it/servizi#web",
+  href: "https://wa.me/393516728359",
 };
 
 export const gift = {
   microLabel: "Audit gratuito",
-  title: ["Il check-up del tuo shop,", "offerto da noi."],
+  title: ["Il check-up del tuo shop", "Gratis"],
   body: "Scopri cosa sta rallentando le vendite prima di investire un euro. Esaminiamo il tuo e-commerce e ti lasciamo un elenco di interventi in ordine di importanza. Non costa nulla e non ti vincola a niente.",
   points: ["Velocità, SEO e tracciamenti", "Schede prodotto, carrello e checkout", "Campagne, email e social", "Le 3 azioni con più impatto"],
   cta: "Richiedi il check-up",
@@ -234,14 +196,14 @@ export const start = {
     { n: "02", title: "Check-up e strategia", body: "Ti consegniamo l'analisi e una strategia su misura, con un preventivo trasparente voce per voce." },
     { n: "03", title: "Al lavoro", body: "Accendiamo le leve in ordine di impatto. A fine mese ricevi un resoconto leggibile: attività svolte e risultati." },
   ],
-  cta: "Fissa la videochiamata",
+  cta: "Fissa la tua analisi",
 };
 
 export type Resource = { title: string; body: string; items: string[]; cta: string };
 
 export const resources: { microLabel: string; title: string[]; items: Resource[] } = {
-  microLabel: "Da usare subito",
-  title: ["Due strumenti", "per il tuo shop."],
+  microLabel: "Per il tuo shop",
+  title: ["Strumenti che puoi", "utilizzare immediatamente"],
   items: [
     {
       title: "10 verifiche che fanno aumentare le vendite",
@@ -256,7 +218,7 @@ export const resources: { microLabel: string; title: string[]; items: Resource[]
         "Esiste l'acquisto come ospite, senza creare un account",
         "C'è un'email automatica per i carrelli abbandonati",
         "Chi compra riceve un'email di benvenuto e una dopo l'acquisto",
-        "Il catalogo è collegato a Google Shopping",
+        "Nella scheda prodotto/servizio sono presenti foto e video",
         "Recensioni e garanzie sono ben visibili",
       ],
     },
@@ -288,11 +250,11 @@ export const faq = {
     },
     {
       q: "Quanto costa far crescere un e-commerce?",
-      a: "Varia in base alle leve da attivare e all'investimento in pubblicità. Dopo il check-up ricevi un preventivo trasparente, voce per voce.",
+      a: "Varia in base alle leve da attivare e all'investimento in pubblicità. Dopo il check-up ricevi un'analisi trasparente, voce per voce.",
     },
     {
       q: "In quanto tempo vedo i risultati?",
-      a: "Le campagne e le ottimizzazioni del checkout danno segnali già nelle prime settimane. La SEO lavora sul medio periodo e costruisce traffico che resta nel tempo.",
+      a: "Le attività di ottimizzazione del checkout danno segnali già dai primi giorni. La SEO lavora sul medio periodo e costruisce traffico che resta nel tempo.",
     },
     {
       q: "Devo cambiare il mio e-commerce?",
@@ -300,19 +262,19 @@ export const faq = {
     },
     {
       q: "Come so cosa state facendo?",
-      a: "Ogni mese ricevi un report semplice con cosa abbiamo fatto e come sono cambiati i numeri. E puoi scriverci quando vuoi: l'assistenza è 24/7.",
+      a: "Avrai al tuo fianco un partner che ti seguirà giornalmente, fisserete incontri o chiamate di aggiornamento ogni settimana e potrai contattarlo quando vuoi, la nostra disponibilità è 24/7.",
     },
   ],
 };
 
 export const space = { titleA: "Un giorno o", titleB: "giorno uno?", button: "Parliamone" };
 
-export const interests = ["Audit gratuito", "Call conoscitiva", "Preventivo"] as const;
+export const interests = ["Audit gratuito", "Call conoscitiva", "Analisi"] as const;
 
 export const contact = {
   microLabel: "Contatti",
-  title: ["Pronto a far salire", "le tue vendite?"],
-  sub: "Fissa una videochiamata, telefonaci o compila il modulo: troviamo insieme il punto di partenza.",
+  title: ["Sei pronto a incrementare", "le tue vendite?"],
+  sub: "Fissa un incontro, telefonaci o compila il modulo: troviamo insieme il punto di partenza.",
   form: {
     interest: "Di cosa hai bisogno?",
     name: "Nome e cognome",
@@ -332,6 +294,86 @@ export const contact = {
     errorGeneric: "Qualcosa non ha funzionato. Puoi riprovare oppure mandarci un'email a",
   },
 };
+
+/** Sezione interattiva "Ti regaliamo la bozza del tuo e-commerce" (dopo i Lavori). */
+export const draft = {
+  microLabel: "Bozza gratuita",
+  title: ["Ti regaliamo la bozza", "del tuo e‑commerce"],
+  body: "Scrivi il nome del tuo shop, scegli settore e stile: l'anteprima si aggiorna in tempo reale. La bozza completa la prepariamo noi, gratis.",
+  nameLabel: "Nome del tuo shop",
+  namePlaceholder: "Il mio shop",
+  sectorLabel: "Settore",
+  styleLabel: "Stile",
+  sectors: [
+    { key: "moda", label: "Moda", headline: "La nuova collezione è online" },
+    { key: "food", label: "Food & beverage", headline: "Sapori italiani, a casa tua" },
+    { key: "beauty", label: "Beauty", headline: "Cura di te, ogni giorno" },
+    { key: "casa", label: "Casa & arredo", headline: "Spazi che ti somigliano" },
+    { key: "altro", label: "Altro", headline: "Il tuo catalogo, al meglio" },
+  ],
+  styles: [
+    { key: "minimal", label: "Minimal" },
+    { key: "elegante", label: "Elegante" },
+    { key: "audace", label: "Audace" },
+  ],
+  previewLabel: "Anteprima bozza",
+  shopCta: "Scopri",
+  cta: "Richiedi la tua bozza",
+  ctaNote: "Ti scriviamo su WhatsApp con le tue scelte già compilate.",
+} as const;
+
+/** Garanzia (dopo "Le risposte che cerchi"). */
+export const guarantee = {
+  microLabel: "La nostra garanzia",
+  title: ["Soddisfatti o continuiamo gratis", "finché non otteniamo risultati"],
+  body: "Prima di partire fissiamo insieme obiettivi chiari e misurabili. Se non li raggiungiamo nei tempi concordati, continuiamo a lavorare sul tuo shop senza costi aggiuntivi finché non arrivano.",
+  points: ["Obiettivi misurabili concordati insieme", "Numeri condivisi ogni settimana", "Nessun costo extra fino al risultato"],
+} as const;
+
+/** Banner WhatsApp in fondo alla pagina. */
+export const whatsappBanner = {
+  title: "Hai qualche domanda? Parliamone su WhatsApp",
+  cta: "Scrivici su WhatsApp",
+} as const;
+
+/** Pagina /analisi-preliminare: il sondaggio collegato ai bottoni "Analisi". */
+export const analysis = {
+  microLabel: "Analisi Gratuita",
+  title: ["Analisi preliminare", "del tuo e‑commerce"],
+  intro: "Cinque domande, due minuti. Ci servono per preparare il primo incontro partendo dai tuoi numeri reali.",
+  back: "Indietro",
+  next: "Avanti",
+  submit: "Invia l'analisi",
+  submitting: "Invio in corso…",
+  stepOf: (n: number, total: number) => `Domanda ${n} di ${total}`,
+  questions: {
+    site: { label: "Qual è il sito del tuo e-commerce?", placeholder: "www.iltuoshop.it" },
+    revenue: { label: "Qual è il fatturato mensile indicativo?" },
+    difficulty: { label: "Qual è la tua principale difficoltà in questo momento?", placeholder: "Es. poche visite, tanti carrelli abbandonati, campagne che non rendono…" },
+    goal: { label: "Qual è il tuo obiettivo di crescita?", placeholder: "Es. raddoppiare gli ordini entro 6 mesi, aprire un nuovo mercato…" },
+    contact: {
+      label: "Lascia pure il tuo numero di telefono e la tua mail per essere ricontattato.",
+      phone: "Numero di telefono",
+      email: "Email",
+    },
+  },
+  revenueOptions: ["Sotto 5.000 €/mese", "5.000–20.000 €/mese", "20.000–50.000 €/mese", "Oltre 50.000 €/mese"],
+  consentBefore: "Autorizzo Andromedia Web a usare i miei dati solo per ricontattarmi, secondo la ",
+  consentLink: "Privacy Policy",
+  errors: {
+    site: "Inserisci l'indirizzo del tuo e-commerce.",
+    revenue: "Scegli una fascia di fatturato.",
+    difficulty: "Raccontaci la tua difficoltà principale (almeno 3 caratteri).",
+    goal: "Raccontaci il tuo obiettivo (almeno 3 caratteri).",
+    phone: "Inserisci un numero di telefono valido.",
+    email: "Inserisci un'email valida.",
+    consent: "Serve il consenso al trattamento dei dati.",
+    rate: "Troppi invii ravvicinati: aspetta qualche minuto e riprova.",
+    generic: "Qualcosa non ha funzionato. Puoi riprovare oppure scriverci a",
+  },
+  success: "La tua analisi preliminare è stata eseguita con successo, verrai ricontattato a breve da un membro del nostro team per fissare il primo incontro, la scalata è già iniziata ;)",
+  successBack: "Torna alla pagina principale",
+} as const;
 
 export const footer = {
   tagline: "Andromedia Web per gli shop online: visibilità, campagne, conversioni e fidelizzazione per far crescere il fatturato.",

@@ -1,9 +1,9 @@
-import crypto from "node:crypto";
+import { EMAIL_RE, SOURCE, clean, clientIp, convexMutation, createLimiter, json } from "@/lib/api-utils";
 
 /**
  * POST /api/contact: riceve il modulo della landing e lo salva, da server a server,
  * nel backoffice di andromediaweb.it (stesso deployment Convex, mutation `messages:create`).
- * Il messaggio compare in /admin → Messaggi con provenienza "ecommerce.andromediaweb.it".
+ * Il messaggio compare in /admin → Contenuti → Messaggi con provenienza "ecommerce.andromediaweb.it".
  *
  * Variabili d'ambiente (vedi .env.example):
  *   NEXT_PUBLIC_CONVEX_URL  URL del deployment Convex del sito principale
@@ -13,38 +13,9 @@ import crypto from "node:crypto";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SOURCE = "ecommerce.andromediaweb.it";
-const INTERESTS = new Set(["Audit gratuito", "Call conoscitiva", "Preventivo"]);
+const INTERESTS = new Set(["Audit gratuito", "Call conoscitiva", "Analisi"]);
 const REVENUES = new Set(["Non ancora attivo", "Fino a 5.000 €", "5.000 – 20.000 €", "20.000 – 100.000 €", "Oltre 100.000 €"]);
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
-
-/** Rimuove caratteri di controllo e markup, tronca a max. */
-function clean(v: unknown, max: number): string {
-  if (typeof v !== "string") return "";
-  return v
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
-    .replace(/[<>`]/g, "'")
-    .replace(/javascript:/gi, "")
-    .trim()
-    .slice(0, max);
-}
-
-// Limite leggero per IP (in memoria: non sostituisce un rate-limit di rete).
-const hits = new Map<string, number[]>();
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-function limited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length > MAX_PER_WINDOW;
-}
-
-const json = (status: number, body: Record<string, unknown>) =>
-  Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const limited = createLimiter(5);
 
 export async function POST(req: Request): Promise<Response> {
   let data: Record<string, unknown>;
@@ -67,50 +38,22 @@ export async function POST(req: Request): Promise<Response> {
 
   const fields: string[] = [];
   if (name.length < 2) fields.push("name");
-  if (!EMAIL.test(email)) fields.push("email");
+  if (!EMAIL_RE.test(email)) fields.push("email");
   if (message.length < 10) fields.push("message");
   if (!consent) fields.push("consent");
   if (fields.length) return json(422, { ok: false, error: "validation", fields });
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (limited(ip)) return json(429, { ok: false, error: "rate_limited" });
-
-  const convexUrl = process.env.NEXT_PUBLIC_CONVEX_URL ?? "";
-  const guardSecret = process.env.AW_CONVEX_GUARD ?? "";
-  if (!convexUrl || !guardSecret) {
-    console.error("[contact] NEXT_PUBLIC_CONVEX_URL o AW_CONVEX_GUARD non configurati");
-    return json(503, { ok: false, error: "not_configured" });
-  }
+  if (limited(clientIp(req))) return json(429, { ok: false, error: "rate_limited" });
 
   const intro = [`[Richiesta da ${SOURCE}${interest ? ` · Interesse: ${interest}` : ""}]`];
   if (shop) intro.push(`E-commerce: ${shop}`);
   if (revenue) intro.push(`Fatturato online mensile: ${revenue}`);
 
-  const args = {
-    guard: crypto.createHash("sha256").update(guardSecret).digest("hex"),
-    name,
-    email,
-    message: `${intro.join("\n")}\n\n${message}`.slice(0, 4000),
-    source: SOURCE,
-    createdAt: Date.now(),
-  };
-
-  try {
-    const res = await fetch(`${convexUrl.replace(/\/$/, "")}/api/mutation`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: "messages:create", args, format: "json" }),
-      signal: AbortSignal.timeout(10_000),
-      cache: "no-store",
-    });
-    const out = (await res.json().catch(() => null)) as { status?: string; errorMessage?: string } | null;
-    if (!res.ok || out?.status !== "success") {
-      console.error(`[contact] convex ${res.status}`, out?.errorMessage ?? "");
-      return json(502, { ok: false, error: "upstream" });
-    }
-    return json(200, { ok: true });
-  } catch (err) {
-    console.error("[contact] convex unreachable", err instanceof Error ? err.message : err);
-    return json(502, { ok: false, error: "upstream" });
-  }
+  const result = await convexMutation(
+    "messages:create",
+    { name, email, message: `${intro.join("\n")}\n\n${message}`.slice(0, 4000), source: SOURCE, createdAt: Date.now() },
+    "contact"
+  );
+  if (!result.ok) return json(result.status, { ok: false, error: result.status === 503 ? "not_configured" : "upstream" });
+  return json(200, { ok: true });
 }

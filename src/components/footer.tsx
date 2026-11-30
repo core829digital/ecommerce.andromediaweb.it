@@ -2,8 +2,11 @@ import { Icon, type IconName } from "@/components/icons";
 import { LogoFull } from "@/components/logo";
 import { footer, nav, site } from "@/lib/content";
 
-/** Footer con la stessa struttura di andromediaweb.it (senza newsletter). */
-export function Footer() {
+/**
+ * Footer con la stessa struttura di andromediaweb.it (senza newsletter).
+ * `base="/"` sulle pagine diverse dalla landing: le ancore puntano a "/#sezione".
+ */
+export function Footer({ base = "" }: { base?: string }) {
   return (
     <footer className="relative border-t border-border bg-background">
       <div className="container-x py-12">
@@ -18,13 +21,13 @@ export function Footer() {
             <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 md:grid-cols-1">
               {nav.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+                  <a href={`${base}${l.href}`} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
                     {l.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href="#contatti" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+                <a href={`${base}#contatti`} className="text-xs text-muted-foreground transition-colors hover:text-foreground">
                   Contatti
                 </a>
               </li>

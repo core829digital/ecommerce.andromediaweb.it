@@ -53,7 +53,8 @@ export type IconName =
   | "facebook"
   | "x-social"
   | "instagram"
-  | "linkedin";
+  | "linkedin"
+  | "whatsapp";
 
 type D = string[];
 
@@ -156,7 +157,13 @@ const P: Record<IconName, D> = {
     "M6.5 5v.01",
     "M11 19.5v-10",
     "M11 13.5c0-2 1.5-4 4-4 2.3 0 3.5 1.5 3.5 3.8v6.2",
-  ],};
+  ],
+  // fumetto + cornetta, stesso tratto delle altre icone
+  whatsapp: [
+    "M3.6 20.4l1.2-4.1A8.4 8.4 0 1 1 8 19.3l-4.4 1.1z",
+    "M9 8.6c.3-.5.8-.5 1.1 0l.7 1.4c.1.3 0 .6-.2.8l-.4.4a5.2 5.2 0 0 0 2.6 2.6l.4-.4c.2-.2.5-.3.8-.2l1.4.7c.5.3.5.8 0 1.1-.8.5-1.8.6-2.7.2a7.6 7.6 0 0 1-3.9-3.9c-.4-.9-.3-1.9.2-2.7z",
+  ],
+};
 
 export interface IconProps extends SVGProps<SVGSVGElement> {
   name: IconName;

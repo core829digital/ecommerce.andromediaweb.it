@@ -16,7 +16,7 @@ export function Gift() {
               <SectionHead label={gift.microLabel} title={gift.title} />
               <Reveal delay={0.1}>
                 <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">{gift.body}</p>
-                <CallButton label={gift.cta} href={site.contact.calendly} className="mt-9 h-14 px-9" />
+                <CallButton label={gift.cta} href={site.analysisHref} className="mt-9 h-14 px-9" />
               </Reveal>
             </div>
             <Reveal delay={0.15}>

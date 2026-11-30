@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Icon } from "@/components/icons";
 import { CallButton } from "@/components/call-button";
@@ -8,43 +8,120 @@ import { hero, offers, site } from "@/lib/content";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Mini grafico di crescita disegnato in SVG, che si traccia all'apertura. */
+/** Lato di una cella della griglia di sfondo: deve coincidere con `grid-bg` (globals.css). */
+const GRID = 72;
+
+/**
+ * Nodi del grafico in celle della griglia: [colonna, riga] relativi al primo nodo.
+ * Pendenza crescente (1/3 → 1/2 → 1): il fatturato accelera.
+ */
+const NODES: ReadonlyArray<readonly [number, number]> = [
+  [0, 3],
+  [3, 2],
+  [5, 1],
+  [6, 0],
+];
+
+/**
+ * Curva monotona (Fritsch–Carlson) che passa ESATTAMENTE per i punti dati,
+ * senza oscillazioni: la linea tocca le intersezioni della griglia e sale sempre.
+ */
+function monotonePath(pts: ReadonlyArray<readonly [number, number]>): string {
+  const n = pts.length;
+  const m: number[] = [];
+  for (let i = 0; i < n - 1; i++) m.push((pts[i + 1][1] - pts[i][1]) / (pts[i + 1][0] - pts[i][0]));
+  const t: number[] = [m[0]];
+  for (let i = 1; i < n - 1; i++) t.push(m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2);
+  t.push(m[n - 2]);
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) {
+      t[i] = 0;
+      t[i + 1] = 0;
+      continue;
+    }
+    const a = t[i] / m[i];
+    const b = t[i + 1] / m[i];
+    const h = a * a + b * b;
+    if (h > 9) {
+      const tau = 3 / Math.sqrt(h);
+      t[i] = tau * a * m[i];
+      t[i + 1] = tau * b * m[i];
+    }
+  }
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i];
+    const [x1, y1] = pts[i + 1];
+    const dx = (x1 - x0) / 3;
+    d += ` C${x0 + dx} ${y0 + t[i] * dx}, ${x1 - dx} ${y1 - t[i + 1] * dx}, ${x1} ${y1}`;
+  }
+  return d;
+}
+
+/**
+ * Grafico "fatturato in salita" disegnato SULLA griglia di sfondo dell'hero:
+ * stessa origine (inset-0 della sezione) e stesso passo (72px), quindi ogni nodo
+ * della linea cade su un'intersezione. Nessuna griglia propria.
+ */
 function GrowthOrbit({ reduce }: { reduce: boolean }) {
-  const path = "M0 150 C 60 148, 90 132, 130 128 S 200 118, 240 92 S 320 52, 400 18";
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const cols = Math.floor(width / GRID);
+  const lastCol = cols - 2; // una cella di respiro dal bordo destro
+  const firstCol = lastCol - NODES[NODES.length - 1][0];
+  const topRow = 2; // sotto l'header a capsula
+  const ready = width > 0 && firstCol > 0;
+  // +0.5: centro della linea di 1px della griglia
+  const pts = NODES.map(([c, r]) => [(firstCol + c) * GRID + 0.5, (topRow + r) * GRID + 0.5] as const);
+  const end = pts[pts.length - 1];
+
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute right-[5%] top-[20%] hidden w-[40vw] max-w-[560px] lg:block">
-      <svg viewBox="0 0 400 170" className="h-auto w-full overflow-visible">
-        {[0, 1, 2, 3].map((i) => (
-          <line key={i} x1="0" x2="400" y1={20 + i * 43} y2={20 + i * 43} stroke="currentColor" strokeOpacity="0.08" />
-        ))}
-        <motion.path
-          d={path}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          initial={reduce ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 2.2, delay: 0.9, ease: EASE }}
-        />
-        <motion.circle
-          cx="400"
-          cy="18"
-          r="5"
-          fill="currentColor"
-          initial={reduce ? false : { scale: 0 }}
-          animate={{ scale: [1, 1.6, 1] }}
-          transition={{ delay: 3, duration: 2.4, repeat: Infinity }}
-        />
-      </svg>
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 2.6, duration: 0.8 }}
-        className="absolute right-0 top-[-14%] rounded-full border border-border bg-background/80 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur"
-      >
-        <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-foreground align-middle" />
-        Fatturato in salita
-      </motion.div>
+    <div ref={ref} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block">
+      {ready && (
+        <>
+          <svg className="absolute inset-0 h-full w-full overflow-visible">
+            <motion.path
+              d={monotonePath(pts)}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              initial={reduce ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 2.2, delay: 0.9, ease: EASE }}
+            />
+            <motion.circle
+              cx={end[0]}
+              cy={end[1]}
+              r="5"
+              fill="currentColor"
+              initial={reduce ? false : { scale: 0 }}
+              animate={{ scale: [1, 1.6, 1] }}
+              transition={{ delay: 3, duration: 2.4, repeat: Infinity }}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
+            />
+          </svg>
+          <div className="absolute" style={{ left: end[0], top: end[1] - 22, transform: "translate(-100%, -100%)" }}>
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 2.6, duration: 0.8 }}
+              className="whitespace-nowrap rounded-full border border-border bg-background/80 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.2em] backdrop-blur"
+            >
+              <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-foreground align-middle" />
+              Fatturato in salita
+            </motion.div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -99,9 +176,9 @@ export function Hero() {
         >
           <p className="max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">{hero.subtitle}</p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <CallButton label={hero.ctaPrimary} href={site.contact.calendly} />
+            <CallButton label={hero.ctaPrimary} href={site.analysisHref} />
             <a
-              href="#metodo"
+              href="#casi"
               className="group flex h-12 items-center justify-center gap-3 whitespace-nowrap rounded-full border border-border px-7 font-sans text-xs tracking-[0.02em] transition-all duration-300 hover:border-foreground"
             >
               {hero.ctaSecondary}

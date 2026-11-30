@@ -1,6 +1,7 @@
 import { Reveal } from "@/components/reveal";
 import { SectionHead } from "@/components/section-head";
 import { about } from "@/lib/content";
+import { publicAssetExists } from "@/lib/assets";
 
 const partners = [
   { name: "Dottor Canapa", src: "/branding/partners/dottor-canapa.png" },
@@ -16,10 +17,18 @@ const partners = [
   { name: "Residenza Cà dei Frati", src: "/branding/partners/residenza-ca-dei-frati.png" },
   { name: "Villa Pandolfini Bozzo", src: "/branding/partners/villa-pandolfini-bozzo.png" },
   { name: "Role Are Nov", src: "/branding/partners/role-are-nov.png" },
+  // Nuovi brand: PNG bianco su trasparente, 496×209 (stesso formato degli altri loghi)
+  { name: "Mountain Lab", src: "/branding/partners/mountain-lab.png" },
+  { name: "Raul Frigo", src: "/branding/partners/raul-frigo.png" },
+  { name: "Riverbero Records", src: "/branding/partners/riverbero-records.png" },
+  { name: "Taxi Acqua", src: "/branding/partners/taxi-acqua.png" },
+  { name: "IW Home", src: "/branding/partners/iw-home.png" },
 ];
 
 export function About() {
-  const logos = [...partners, ...partners];
+  // Solo i loghi realmente presenti in /public: nessuna immagine rotta.
+  const visible = partners.filter((p) => publicAssetExists(p.src));
+  const logos = [...visible, ...visible];
   return (
     <section id="chi-siamo" className="scroll-mt-24 py-24 md:py-36">
       <div className="container-x grid gap-14 lg:grid-cols-[1.2fr_1fr] lg:items-end">
@@ -49,8 +58,8 @@ export function About() {
               <img
                 key={i}
                 src={l.src}
-                alt={i < partners.length ? l.name : ""}
-                aria-hidden={i >= partners.length}
+                alt={i < visible.length ? l.name : ""}
+                aria-hidden={i >= visible.length}
                 loading="lazy"
                 className="partner-logo h-9 w-auto max-w-[150px] object-contain md:h-11"
               />

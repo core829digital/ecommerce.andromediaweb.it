@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "functions": {
-    "src/app/api/contact/route.ts": { "maxDuration": 15 }
+    "src/app/api/contact/route.ts": { "maxDuration": 15 },
+    "src/app/api/analisi/route.ts": { "maxDuration": 15 }
   },
   "headers": [
     {
