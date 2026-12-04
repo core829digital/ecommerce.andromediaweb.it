@@ -37,7 +37,7 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 
 ### Componenti riusabili
 
-- `LogoWordmark` (`components/logo.tsx`) — logotipo testuale "ANDROMEDIA WEB" usato **solo nel footer** (stesso asset anche nel footer di andromediaweb.it): `public/branding/andromedia-web-wordmark-black.png` (tema chiaro) / `-white.png` (tema scuro), 1863×151, ritagliati dal PNG fornito dal committente. `LogoFull` ("The future is now") resta disponibile ma non è più nel footer.
+- `LogoWordmark` (`components/logo.tsx`) — logotipo testuale "ANDROMEDIA WEB" usato **solo nel footer** (stesso asset anche nel footer di andromediaweb.it): `public/branding/andromedia-web-wordmark-black.png` (tema chiaro) / `-white.png` (tema scuro), 1863×151, ritagliati dal PNG fornito dal committente. Larghezza solo via className (nessun default nel componente): footer ecommerce 124px → 143px da md; footer andromediaweb.it 124 → 137 (sm) → 150px (md) — ridotto del 35% su richiesta (04/12/2026). `LogoFull` ("The future is now") resta disponibile ma non è più nel footer.
 - `SectionHead` — micro-label con trattino + titolo a 2 righe (seconda riga in `text-muted-foreground`). Il titolo è un array `[riga1, riga2]`.
 - `CallButton` — CTA a pillola: hover con lettere che salgono + telefono/freccia. Link `http(s)` → nuova scheda; link interni → `next/link`. Varianti `solid | outline | light`, size `sm | md`.
 - `Reveal`, `RevealWords` — animazioni d'ingresso.

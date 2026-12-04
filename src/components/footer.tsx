@@ -12,7 +12,7 @@ export function Footer({ base = "" }: { base?: string }) {
       <div className="container-x py-12">
         <div className="grid gap-10 md:grid-cols-4">
           <div className="space-y-3 md:col-span-1">
-            <LogoWordmark className="h-auto w-[190px] max-w-full object-contain md:w-[220px]" />
+            <LogoWordmark className="h-auto w-[124px] max-w-full object-contain md:w-[143px]" />
             <p className="text-xs leading-relaxed text-muted-foreground">{footer.tagline}</p>
           </div>
 
