@@ -29,7 +29,7 @@ export default function AnalisiPreliminarePage() {
             className="flex h-8 items-center gap-2 rounded-full px-1.5 transition-colors duration-300 hover:bg-muted/50 md:h-9"
           >
             <LogoIcon className="h-5 w-auto md:h-6" />
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">E-commerce</span>
+            <span className="hidden font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground sm:inline">E-commerce</span>
           </Link>
           <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-border" />
           <ThemeToggle className="h-8 w-8 border-0 bg-transparent hover:bg-muted/50" />

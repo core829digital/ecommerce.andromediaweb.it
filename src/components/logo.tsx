@@ -50,7 +50,7 @@ export function LogoMark({
 /** Icona pura M/W — swap automatico in dark mode. */
 export function LogoIcon({
   light = false,
-  className,
+  className = "h-9",
 }: {
   light?: boolean;
   className?: string;
@@ -61,7 +61,7 @@ export function LogoIcon({
       <img
         src="/branding/icon-trans-white.png"
         alt="Andromedia Web"
-        className={cn("h-9 w-auto select-none", className)}
+        className={cn("w-auto select-none", className)}
         draggable={false}
       />
     );
@@ -72,7 +72,7 @@ export function LogoIcon({
       <img
         src="/branding/icon-do-black.png"
         alt="Andromedia Web"
-        className={cn("h-9 w-auto select-none dark:hidden", className)}
+        className={cn("w-auto select-none dark:hidden", className)}
         draggable={false}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -80,7 +80,7 @@ export function LogoIcon({
         src="/branding/icon-trans-white.png"
         alt=""
         aria-hidden="true"
-        className={cn("hidden h-9 w-auto select-none dark:block", className)}
+        className={cn("hidden w-auto select-none dark:block", className)}
         draggable={false}
       />
     </>

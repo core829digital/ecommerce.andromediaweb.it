@@ -119,7 +119,7 @@ export function Nav() {
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-baseline gap-4 border-b border-border py-3.5 font-heading text-[1.5rem] leading-[1.2] text-muted-foreground transition-colors hover:text-foreground"
+                  className="flex items-baseline gap-4 border-b border-border py-3.5 font-heading text-[1.352rem] leading-[1.2] text-muted-foreground sm:text-[1.624rem] transition-colors hover:text-foreground"
                 >
                   <span className="font-mono text-[10px] tracking-[0.2em]">0{i + 1}</span>
                   {l.label}

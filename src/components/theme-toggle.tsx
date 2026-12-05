@@ -21,8 +21,12 @@ function MoonIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-/** Toggle dark mode — salva la preferenza e ricollega il tema al sito. */
-export function ThemeToggle({ className }: { className?: string }) {
+/**
+ * Toggle dark mode — salva la preferenza e ricollega il tema al sito.
+ * `className` SOSTITUISCE la dimensione predefinita (h-9 w-9): chi lo usa deve indicare la propria
+ * (es. "h-8 w-8"), così non nascono conflitti tra classi di altezza/larghezza.
+ */
+export function ThemeToggle({ className = "h-9 w-9" }: { className?: string }) {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -47,7 +51,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       whileTap={{ scale: 0.88 }}
       transition={{ type: "spring", stiffness: 400, damping: 20 }}
       className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground",
+        "flex items-center justify-center rounded-full border border-border text-muted-foreground transition-colors duration-300 hover:border-foreground hover:text-foreground",
         className
       )}
     >

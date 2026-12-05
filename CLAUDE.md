@@ -37,7 +37,9 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 
 ### Componenti riusabili
 
-- `LogoWordmark` (`components/logo.tsx`) — logotipo testuale "ANDROMEDIA WEB" usato **solo nel footer** (stesso asset anche nel footer di andromediaweb.it): `public/branding/andromedia-web-wordmark-black.png` (tema chiaro) / `-white.png` (tema scuro), 1863×151, ritagliati dal PNG fornito dal committente. Larghezza solo via className (nessun default nel componente): footer ecommerce 124px → 143px da md; footer andromediaweb.it 124 → 137 (sm) → 150px (md) — ridotto del 35% su richiesta (04/12/2026). `LogoFull` ("The future is now") resta disponibile ma non è più nel footer.
+- `LogoWordmark` (`components/logo.tsx`) — logotipo testuale "ANDROMEDIA WEB" usato **solo nel footer** (stesso asset anche nel footer di andromediaweb.it): `public/branding/andromedia-web-wordmark-black.png` (tema chiaro) / `-white.png` (tema scuro), 1863×151, ritagliati dal PNG fornito dal committente. Larghezza solo via className (nessun default nel componente): footer ecommerce 130px → 150px da md; footer andromediaweb.it 130 → 144 (sm) → 158px (md) — ridotto del 35% (04/12/2026) e poi ingrandito del 5% (05/12/2026). `LogoFull` ("The future is now") resta disponibile ma non è più nel footer.
+- `ThemeToggle` e `LogoIcon`: `className` SOSTITUISCE la dimensione predefinita (h-9 w-9 / h-9). Il menu li usa a 32px (`h-8 w-8`) e 20px (`h-5`/`h-6`) come andromediaweb.it: il menu mobile dei due siti è identico (capsula 119×44, logo 20×20; voci del menu a schermo intero 21,6px / 26px da `sm`).
+- `RevealWords`: ogni parola ha `paddingBottom 0.2em` + `marginBottom -0.2em` così la maschera `overflow:hidden` non taglia i discendenti (g, p, q, y) dei titoli.
 - `SectionHead` — micro-label con trattino + titolo a 2 righe (seconda riga in `text-muted-foreground`). Il titolo è un array `[riga1, riga2]`.
 - `CallButton` — CTA a pillola: hover con lettere che salgono + telefono/freccia. Link `http(s)` → nuova scheda; link interni → `next/link`. Varianti `solid | outline | light`, size `sm | md`.
 - `Reveal`, `RevealWords` — animazioni d'ingresso.
@@ -49,22 +51,16 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 
 ## Struttura pagina (`src/app/page.tsx`, in ordine)
 
-1. `Hero` — micro-label "Crescita E-Commerce"; CTA **Analisi Gratuita** → `#analisi-preliminare`, **Casi di successo** → `#casi`.
-   `GrowthChart` "Fatturato in salita", disegnato SULLA griglia di sfondo (stessa origine `inset-0` della sezione, passo `GRID = 72`):
-   - nodi in celle (`LAYOUTS`: 4 righe se l'hero è alto ≥ 860px, altrimenti 3) che cadono sulle intersezioni (+0.5px = centro linea);
-   - curva monotona Fritsch–Carlson (`monotone`), y esatta per ogni x (`yAt`), sincronia sulla lunghezza d'arco (`lengthFraction`);
-   - sequenza: asse (0.5s) → curva lineare 2.4s (da 0.9s) → area sfumata svelata con clipPath + linee verticali della griglia
-     che si accendono sotto la curva all'arrivo della punta → tappe `hero.chart.milestones` (onda + nodo + pillola) →
-     vertice con onde continue e pillola "Fatturato in salita" → luce che percorre la curva (`@keyframes aw-travel` + `offset-path`);
-   - reduced motion: stato finale statico; visibile da `lg`.
-   Se si cambia `background-size` di `grid-bg`, aggiornare `GRID` in `hero.tsx`.
+1. `Hero` — centrato stile SaaS: micro-label "Crescita E-Commerce", titolo, descrizione, CTA (**Analisi Gratuita** → `#analisi-preliminare`, **Casi di successo** → `#casi`) e voci con spunta, tutto al centro.
+   Sfondo: solo la leggera luce radiale dall'alto. **Niente griglia e niente grafico** (rimossi su richiesta del 05/12/2026: `GrowthChart`, `hero.chart`, `@keyframes aw-travel`).
+   La griglia `grid-bg` resta in Gift, Garanzia e sondaggio.
 2. `Marquee`
 3. `About` (`#chi-siamo`) — stat "24+ Brand che ci hanno scelto"; marquee loghi partner.
-4. `Levers` (`#leve`)
-5. `Cases` (`#casi`) — "Progetti e Case Study di Successo", immagini **a colori**, nessun bottone "tutti i lavori".
-6. `Draft` (`#bozza`) — "Ti regaliamo la bozza del tuo e-commerce": nome shop + settore + stile → anteprima live; CTA WhatsApp con messaggio precompilato.
+4. `Levers` (`#leve`) — 8 card a scorrimento ORIZZONTALE (schema dei Servizi di andromediaweb.it): desktop = sezione `sticky` alta `100svh + distanza del binario`, binario `translateX` guidato da `scrollYProgress`, barra di avanzamento; mobile = carosello nativo con `snap-x` e `data-lenis-prevent`; `prefers-reduced-motion` = griglia statica. Card: "Email & automazioni" (incremento acquisti da clienti di ritorno), "Valore alle recensioni" (icona star), "GEO/ADS AI".
+5. `Cases` (`#casi`) — "Progetti e Case Study di Successo": card **impilate in `sticky`** che si coprono mentre si scorre (stessa animazione della sezione Lavori di andromediaweb.it, `ScrollWorks`: `top: calc(84px + i*16px)`, immagine a sinistra, testo a destra, "01 / 03", segnaposto numerato senza immagine). Immagini a colori. La `summary` è il RISULTATO: Dottor Canapa "+138k€ solo dalle vendite online nel 2023", QuartoAtto "+4k€ in 3 mesi dalle vendite online nel 2025", Riverbero Records "+18k€ di fatturato in 6 mesi nel 2026". Nelle voci "Programma E-Commerce Growth" (al posto di "Intelligenza artificiale") e nessun tag "AI". Card compatta su mobile (≤ 560px) per restare intera nella finestra mentre è fissata.
+6. `Draft` (`#bozza`) — "Ti regaliamo la bozza del tuo e-commerce": nome shop + settore + stile → anteprima live; CTA WhatsApp con messaggio precompilato. L'anteprima cambia COLORI per settore (`draft.sectors[].colors`, applicati come variabili CSS `--background/--foreground/--muted/--muted-foreground/--border` solo dentro l'anteprima): Moda bianco, Food & beverage blu, Beauty beige, Casa & arredo marrone, Altro neutro. La parola "gratis" nel testo è evidenziata (`draft.bodyHighlight`, pillola nera).
 7. `DevNote` — CTA "Scopri lo sviluppo" → WhatsApp `+393516728359`: pulsante **verde WhatsApp** (`#25D366`, hover `#1EBE5A`, testo bianco, icona whatsapp). Unica eccezione alla palette monocromatica, richiesta dal committente.
-8. `GrowthDemo`
+8. `GrowthDemo` — disclaimer "Simulazione a scopo dimostrativo."
 9. `Gift` (`#audit`) — "Il check-up del tuo shop / Gratis", CTA → `#analisi-preliminare`.
 10. `Start` — CTA "Fissa la tua analisi" → `#analisi-preliminare`.
 11. `AnalysisSection` (`#analisi-preliminare`) — sondaggio "Analisi preliminare del tuo e-commerce" dentro la landing
@@ -83,8 +79,8 @@ Sezione **rimossa**: "Quattro orbite attorno al tuo shop" (`method.tsx` eliminat
 `src/lib/assets.ts → publicAssetExists(src)` controlla al build se il file esiste in `/public`.
 - Loghi partner (`about.tsx`): compaiono solo se il PNG esiste. Formato: PNG **bianco su trasparente, 496×209** (in light mode vengono invertiti dal CSS `.partner-logo`).
   In attesa: `public/branding/partners/{mountain-lab,raul-frigo,riverbero-records,taxi-acqua,iw-home}.png`.
-- Case study (`cases.tsx`): una card compare solo se esiste `image`. Campi testuali facoltativi (`url`, `domain`, `tagline`, `summary`, `did`, `tags`).
-  In attesa: `public/works/{mountain-lab,riverbero-records,db-young}.jpg` (3:2, es. 1024×683) + testi in `content.ts`.
+- Case study (`cases.tsx`): una card compare se esiste `image` OPPURE ha una `summary` (risultato); senza immagine mostra il segnaposto numerato. Campi testuali facoltativi (`url`, `domain`, `tagline`, `summary`, `did`, `tags`).
+  In attesa: `public/works/riverbero-records.jpg` (la card c'è già) e `public/works/{mountain-lab,db-young}.jpg` (3:2, es. 1024×683) + testi e risultati in `content.ts`.
 - Dopo aver aggiunto i file serve un nuovo deploy (la pagina è statica).
 
 ## Sondaggio "Analisi preliminare" (sezione nella landing + pagina `/analisi-preliminare`)
@@ -123,5 +119,5 @@ Browser ─▶ /api/contact ─▶ messages:create → /admin → Contenuti → 
 ## Da fornire / verificare (stato al 30/11/2026)
 
 - [ ] Loghi Mountain Lab, Raul Frigo, Riverbero Records, Taxi Acqua, IW Home.
-- [ ] Immagini + testi (sito, descrizione, attività svolte) dei casi Mountain Lab, Riverbero Records, DB Young.
+- [ ] Immagine di Riverbero Records (card già presente con il risultato) + immagini, testi e risultati di Mountain Lab e DB Young.
 - [ ] Testo della garanzia e testi della sezione Bozza: approvazione del committente (copy scritto in coerenza con il resto della pagina).

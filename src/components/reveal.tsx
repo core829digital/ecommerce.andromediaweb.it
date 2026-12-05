@@ -65,6 +65,11 @@ export function RevealWords({
             display: "inline-block",
             overflow: "hidden",
             verticalAlign: "bottom",
+            // I titoli hanno interlinea stretta (~1.02): senza questo margine di respiro la maschera
+            // dell'animazione taglia i discendenti (g, p, q, y). Il margine negativo compensa il
+            // padding, quindi la riga non cambia altezza.
+            paddingBottom: "0.2em",
+            marginBottom: "-0.2em",
           }}
         >
           <motion.span

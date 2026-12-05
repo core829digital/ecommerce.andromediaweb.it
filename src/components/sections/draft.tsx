@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { CallButton } from "@/components/call-button";
 import { Icon } from "@/components/icons";
@@ -45,7 +45,20 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 /** Anteprima del negozio: finestra browser come la dashboard della demo, tutta in scala di grigi. */
 function Preview({ name, sector, style }: { name: string; sector: SectorKey; style: StyleKey }) {
   const reduce = useReducedMotion();
-  const headline = draft.sectors.find((s) => s.key === sector)?.headline ?? "";
+  const current = draft.sectors.find((s) => s.key === sector);
+  const headline = current?.headline ?? "";
+  // Colori del settore: ridefiniscono i token del tema SOLO dentro l'anteprima (il negozio cambia aspetto,
+  // il resto della pagina no). Senza colori (settore "Altro") valgono i colori neutri del sito.
+  const c = current?.colors;
+  const themeVars = c
+    ? ({
+        "--background": c.bg,
+        "--foreground": c.fg,
+        "--muted": c.muted,
+        "--muted-foreground": c.mutedFg,
+        "--border": c.border,
+      } as CSSProperties)
+    : undefined;
   const shopName = name.trim() || draft.namePlaceholder;
   const products = style === "minimal" ? 4 : style === "elegante" ? 3 : 2;
 
@@ -68,7 +81,8 @@ function Preview({ name, sector, style }: { name: string; sector: SectorKey; sty
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? undefined : { opacity: 0, y: -6 }}
           transition={{ duration: 0.35, ease: EASE }}
-          className="p-4 md:p-6"
+          style={themeVars}
+          className="bg-background p-4 text-foreground md:p-6"
         >
           {/* header del negozio */}
           <div className="flex items-center justify-between gap-4">
@@ -163,7 +177,16 @@ export function Draft() {
         <div>
           <SectionHead label={draft.microLabel} title={draft.title} />
           <Reveal delay={0.1}>
-            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">{draft.body}</p>
+            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground">
+              {draft.body.split(draft.bodyHighlight).map((part, i, all) => (
+                <span key={i}>
+                  {part}
+                  {i < all.length - 1 && (
+                    <span className="rounded-md bg-foreground px-1.5 py-0.5 font-medium text-background">{draft.bodyHighlight}</span>
+                  )}
+                </span>
+              ))}
+            </p>
 
             <div className="mt-10 space-y-6">
               <label className="block">

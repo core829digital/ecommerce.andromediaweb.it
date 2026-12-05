@@ -61,13 +61,6 @@ export const hero = {
     "Più visite giuste, più carrelli completati, più clienti che tornano. SEO, advertising, conversioni, email e intelligenza artificiale in un'unica orbita di crescita.",
   ctaPrimary: "Analisi Gratuita",
   ctaSecondary: "Casi di successo",
-  /** Grafica animata dell'hero (allineata alla griglia di sfondo). */
-  chart: {
-    label: "Fatturato in salita",
-    milestones: ["SEO", "Campagne", "Checkout"],
-    axisStart: "Oggi",
-    axisEnd: "12 mesi",
-  },
 };
 
 /** Le promesse ripetute in hero e in "Come cominciare". */
@@ -108,10 +101,10 @@ export const levers: { microLabel: string; title: string[]; items: Lever[]; note
     { icon: "seo", title: "SEO per e-commerce", body: "Schede prodotto, categorie e contenuti pensati per farsi trovare su Google da chi è pronto a comprare.", metric: "Traffico organico" },
     { icon: "ads", title: "Google & Meta Ads", body: "Campagne Shopping, Search, Performance Max, Facebook e Instagram. Budget sotto controllo, ritorno misurato.", metric: "ROAS" },
     { icon: "cart", title: "Ottimizzazione conversioni", body: "Analizziamo dove i clienti si fermano e sistemiamo schede, carrello e checkout con test A/B.", metric: "Tasso di conversione" },
-    { icon: "mail", title: "Email & automazioni", body: "Carrelli abbandonati, benvenuto, post-acquisto e newsletter: vendite che arrivano anche mentre dormi.", metric: "Ricavi da email" },
+    { icon: "mail", title: "Email & automazioni", body: "Carrelli abbandonati, benvenuto, post-acquisto e newsletter: incremento degli acquisti da clienti di ritorno.", metric: "Ricavi da email" },
     { icon: "social", title: "Social media", body: "Una community attiva attorno al brand, con contenuti che fanno venire voglia di comprare.", metric: "Engagement" },
-    { icon: "camera", title: "Contenuti e foto prodotto", body: "Foto, grafiche e testi che fanno capire il valore del prodotto al primo sguardo.", metric: "Carrello medio" },
-    { icon: "ai", title: "Intelligenza artificiale", body: "Descrizioni, segmentazione dei clienti e assistenza automatica: più veloci, senza perdere il tocco umano.", metric: "Tempo risparmiato" },
+    { icon: "star", title: "Valore alle recensioni", body: "Raccogliamo e mettiamo in risalto le recensioni dei clienti su scheda prodotto, Google e social: la prova sociale che trasforma i dubbi in acquisti.", metric: "Valutazione media" },
+    { icon: "ai", title: "GEO/ADS AI", body: "Ti rendiamo visibile nelle risposte di ChatGPT, Gemini e AI Overviews (GEO) e ottimizziamo le campagne pubblicitarie con l'intelligenza artificiale (ADS AI).", metric: "Visibilità nelle AI" },
     { icon: "activity", title: "Analytics & report", body: "GA4, pixel e dashboard chiare: sai sempre da dove arrivano le vendite e dove investire.", metric: "Decisioni sui dati" },
   ],
   note: "Ogni leva ha un numero da migliorare. Partiamo da quelle che rendono di più, subito.",
@@ -119,8 +112,10 @@ export const levers: { microLabel: string; title: string[]; items: Lever[]; note
 
 /**
  * Un caso studio. Solo `name` e `image` sono obbligatori: i campi testuali
- * vengono mostrati solo se compilati. La card compare SOLO se il file
- * indicato in `image` esiste in /public (vedi components/sections/cases.tsx).
+ * vengono mostrati solo se compilati. La card compare se il file indicato in
+ * `image` esiste in /public OPPURE se ha una `summary` (in quel caso, senza
+ * immagine, mostra il segnaposto numerato del sito andromediaweb.it).
+ * Vedi components/sections/cases.tsx.
  */
 export type CaseStudy = {
   name: string;
@@ -144,9 +139,9 @@ export const cases: { microLabel: string; title: string[]; items: CaseStudy[] } 
       domain: "dottorcanapa.com",
       image: "/works/dottor-canapa.jpg",
       tagline: "Shop di prodotti a base di canapa e CBD",
-      summary: "Accompagnato passo dopo passo: dalla presenza su Google ai contenuti per i social.",
-      did: ["Consulenza marketing dedicata", "SEO e social media", "Set fotografico prodotti e grafiche", "Intelligenza artificiale"],
-      tags: ["SEO", "Social", "Contenuti", "AI"],
+      summary: "+138k€ solo dalle vendite online nel 2023",
+      did: ["Consulenza marketing dedicata", "SEO e social media", "Set fotografico prodotti e grafiche", "Programma E-Commerce Growth"],
+      tags: ["SEO", "Social", "Contenuti"],
     },
     {
       name: "QuartoAtto",
@@ -154,13 +149,14 @@ export const cases: { microLabel: string; title: string[]; items: CaseStudy[] } 
       domain: "quartoatto.com",
       image: "/works/quartoatto.jpg",
       tagline: "Moda italiana: pantaloni prodotti in Italia",
-      summary: "Una comunicazione coerente che dà al marchio la stessa forza online che ha nei negozi.",
-      did: ["Consulenza marketing dedicata", "Intelligenza artificiale", "Grafiche e comunicazione", "Mail professionale"],
-      tags: ["Marketing", "AI", "Grafiche"],
+      summary: "+4k€ in 3 mesi dalle vendite online nel 2025",
+      did: ["Consulenza marketing dedicata", "Programma E-Commerce Growth", "Grafiche e comunicazione", "Mail professionale"],
+      tags: ["Marketing", "Grafiche"],
     },
-    // Nuovi casi: immagini e testi da fornire (file in /public/works/…).
+    // Riverbero Records: la card compare subito (risultato fornito); l'immagine va in /public/works/riverbero-records.jpg.
+    { name: "Riverbero Records", image: "/works/riverbero-records.jpg", summary: "+18k€ di fatturato in 6 mesi nel 2026" },
+    // Nuovi casi: compaiono quando esiste l'immagine (file in /public/works/…) e vanno completati con testi e risultati.
     { name: "Mountain Lab", image: "/works/mountain-lab.jpg" },
-    { name: "Riverbero Records", image: "/works/riverbero-records.jpg" },
     { name: "DB Young", image: "/works/db-young.jpg" },
   ],
 };
@@ -169,7 +165,7 @@ export const cases: { microLabel: string; title: string[]; items: CaseStudy[] } 
 export const demo = {
   microLabel: "La crescita in azione",
   title: ["Ogni intervento,", "un numero che sale."],
-  disclaimer: "Simulazione a scopo dimostrativo, con valori inventati.",
+  disclaimer: "Simulazione a scopo dimostrativo.",
   steps: ["Audit", "SEO", "Campagne", "Checkout", "Email"],
   kpis: [
     { label: "Visite", from: 1200, to: 4800, suffix: "" },
@@ -309,16 +305,23 @@ export const draft = {
   microLabel: "Bozza gratuita",
   title: ["Ti regaliamo la bozza", "del tuo e‑commerce"],
   body: "Scrivi il nome del tuo shop, scegli settore e stile: l'anteprima si aggiorna in tempo reale. La bozza completa la prepariamo noi, gratis.",
+  /** Parola evidenziata nel testo qui sopra. */
+  bodyHighlight: "gratis",
   nameLabel: "Nome del tuo shop",
   namePlaceholder: "Il mio shop",
   sectorLabel: "Settore",
   styleLabel: "Stile",
+  /**
+   * Colori dell'anteprima per settore (il negozio cambia aspetto): moda bianco, food & beverage blu,
+   * beauty beige, casa & arredo marrone. `colors: null` = colori neutri del sito.
+   * bg = sfondo · fg = testo e blocchi scuri · muted = riquadri prodotto · mutedFg = testi secondari · border = bordi
+   */
   sectors: [
-    { key: "moda", label: "Moda", headline: "La nuova collezione è online" },
-    { key: "food", label: "Food & beverage", headline: "Sapori italiani, a casa tua" },
-    { key: "beauty", label: "Beauty", headline: "Cura di te, ogni giorno" },
-    { key: "casa", label: "Casa & arredo", headline: "Spazi che ti somigliano" },
-    { key: "altro", label: "Altro", headline: "Il tuo catalogo, al meglio" },
+    { key: "moda", label: "Moda", headline: "La nuova collezione è online", colors: { bg: "#ffffff", fg: "#0b0b0b", muted: "#f2f2f2", mutedFg: "#6b6b6b", border: "#e4e4e4" } },
+    { key: "food", label: "Food & beverage", headline: "Sapori italiani, a casa tua", colors: { bg: "#e7f0ff", fg: "#0f3a8a", muted: "#cfe0ff", mutedFg: "#4f74b8", border: "#a9c6f7" } },
+    { key: "beauty", label: "Beauty", headline: "Cura di te, ogni giorno", colors: { bg: "#f5ecdf", fg: "#54402c", muted: "#e8dac4", mutedFg: "#8a7560", border: "#d6c4a8" } },
+    { key: "casa", label: "Casa & arredo", headline: "Spazi che ti somigliano", colors: { bg: "#cfae88", fg: "#2e1808", muted: "#bb9368", mutedFg: "#5b3a1f", border: "#8c633a" } },
+    { key: "altro", label: "Altro", headline: "Il tuo catalogo, al meglio", colors: null },
   ],
   styles: [
     { key: "minimal", label: "Minimal" },
