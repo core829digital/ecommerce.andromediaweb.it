@@ -58,7 +58,7 @@ export const hero = {
   // trattino non separabile (U+2011): "e-commerce" non va a capo su mobile
   titleB: "il tuo e‑commerce.",
   subtitle:
-    "Più visite giuste, più carrelli completati, più clienti che tornano. SEO, advertising, conversioni, email e intelligenza artificiale in un'unica orbita di crescita.",
+    "Più visite giuste, più carrelli completati, più clienti che tornano. SEO, advertising, conversioni, email e GEO/ADS AI in un'unica orbita di crescita.",
   ctaPrimary: "Analisi Gratuita",
   ctaSecondary: "Casi di successo",
 };
@@ -75,8 +75,8 @@ export const marquee = [
   "Email marketing",
   "Automazioni",
   "Social media",
-  "Contenuti e foto prodotto",
-  "Intelligenza artificiale",
+  "Valore alle recensioni",
+  "GEO/ADS AI",
   "Analytics",
 ];
 
