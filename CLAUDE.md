@@ -80,7 +80,8 @@ Sezione **rimossa**: "Quattro orbite attorno al tuo shop" (`method.tsx` eliminat
 - Loghi partner (`about.tsx`): compaiono solo se il PNG esiste. Formato: PNG **bianco su trasparente, 496×209** (in light mode vengono invertiti dal CSS `.partner-logo`).
   In attesa: `public/branding/partners/{mountain-lab,raul-frigo,riverbero-records,taxi-acqua,iw-home}.png`.
 - Case study (`cases.tsx`): una card compare se esiste `image` OPPURE ha una `summary` (risultato); senza immagine mostra il segnaposto numerato. Campi testuali facoltativi (`url`, `domain`, `tagline`, `summary`, `did`, `tags`).
-  In attesa: `public/works/riverbero-records.jpg` (la card c'è già) e `public/works/{mountain-lab,db-young}.jpg` (3:2, es. 1024×683) + testi e risultati in `content.ts`.
+  Presenti (importate il 07/12/2026 dal portfolio online di andromediaweb.it, gestito dal backoffice su Convex: `https://fiery-llama-362.convex.cloud/api/query` → `portfolio:list`, campo `imageUrl`): `public/works/{dottor-canapa,quartoatto,riverbero-records}.jpg`, 1600×900 JPEG progressivo (~160–260 KB, ridimensionate dagli originali 1920×1080).
+  In attesa: `public/works/{mountain-lab,db-young}.jpg` + testi e risultati in `content.ts` (Mountain Lab è già nel portfolio online; DB Young no). Per aggiornare un'immagine: scaricarla da `portfolio:list`, ridimensionare a 1600×900 e sovrascrivere il file omonimo.
 - Dopo aver aggiunto i file serve un nuovo deploy (la pagina è statica).
 
 ## Sondaggio "Analisi preliminare" (sezione nella landing + pagina `/analisi-preliminare`)
@@ -119,5 +120,5 @@ Browser ─▶ /api/contact ─▶ messages:create → /admin → Contenuti → 
 ## Da fornire / verificare (stato al 30/11/2026)
 
 - [ ] Loghi Mountain Lab, Raul Frigo, Riverbero Records, Taxi Acqua, IW Home.
-- [ ] Immagine di Riverbero Records (card già presente con il risultato) + immagini, testi e risultati di Mountain Lab e DB Young.
+- [ ] Testi e risultati di Mountain Lab (immagine disponibile nel portfolio online) e DB Young (immagine, testi e risultati).
 - [ ] Testo della garanzia e testi della sezione Bozza: approvazione del committente (copy scritto in coerenza con il resto della pagina).
