@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 /**
  * Intestazioni di sicurezza: la landing usa solo risorse proprie,
  * il modulo invia solo a /api/contact (inoltro a Convex lato server).
+ * Unica eccezione in `connect-src`: translate.googleapis.com, per la traduzione automatica scelta dal visitatore.
  * In sviluppo React usa eval() per il debug: 'unsafe-eval' solo in dev, mai in produzione.
  */
 const isDev = process.env.NODE_ENV === "development";
@@ -16,7 +17,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
-      "connect-src 'self'",
+      "connect-src 'self' https://translate.googleapis.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

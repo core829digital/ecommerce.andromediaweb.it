@@ -14,6 +14,7 @@ function CaseBody({ c, index, total, hasImage }: { c: CaseStudy; index: number; 
           <img
             src={c.image}
             alt={c.tagline ? `${c.name} — ${c.tagline}` : c.name}
+            translate="no"
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
@@ -24,7 +25,7 @@ function CaseBody({ c, index, total, hasImage }: { c: CaseStudy; index: number; 
           </div>
         )}
         {c.domain && (
-          <span className="absolute left-4 top-4 rounded-full border border-white/30 bg-black/50 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white backdrop-blur">
+          <span translate="no" className="absolute left-4 top-4 rounded-full border border-white/30 bg-black/50 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white backdrop-blur">
             {c.domain}
           </span>
         )}
@@ -44,7 +45,7 @@ function CaseBody({ c, index, total, hasImage }: { c: CaseStudy; index: number; 
 
         <div>
           {c.tagline && <p className="font-sans text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{c.tagline}</p>}
-          <h3 className="mt-3 font-heading text-[1.352rem] leading-tight md:text-[2.16rem]">{c.name}</h3>
+          <h3 translate="no" className="mt-3 font-heading text-[1.352rem] leading-tight md:text-[2.16rem]">{c.name}</h3>
           {/* descrizione = il risultato ottenuto */}
           {c.summary && <p className="mt-3 font-heading text-[1.25rem] leading-snug md:mt-4 md:text-[1.6rem]">{c.summary}</p>}
           {c.did && c.did.length > 0 && (

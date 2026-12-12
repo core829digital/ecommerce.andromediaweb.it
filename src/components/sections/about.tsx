@@ -60,6 +60,7 @@ export function About() {
                 src={l.src}
                 alt={i < visible.length ? l.name : ""}
                 aria-hidden={i >= visible.length}
+                translate="no"
                 loading="lazy"
                 className="partner-logo h-9 w-auto max-w-[150px] object-contain md:h-11"
               />

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { useAutoTranslated } from "@/lib/auto-translate";
 
 type Variant = "solid" | "outline" | "light";
 
@@ -26,7 +27,9 @@ export function CallButton({
   size?: "sm" | "md";
   className?: string;
 }) {
-  const letters = label.split("");
+  // le lettere sono nodi separati: il motore DOM non può tradurle, quindi traduce il hook a frase intera
+  const shown = useAutoTranslated(label);
+  const letters = shown.split("");
   const external = /^https?:\/\//.test(href);
 
   const base = cn(
@@ -84,7 +87,8 @@ export function CallButton({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={label}
+        aria-label={shown}
+        data-aw-react=""
         className={cn(base, "relative")}
         whileTap={{ scale: 0.96 }}
         transition={{ type: "spring", stiffness: 400, damping: 22 }}
@@ -96,11 +100,12 @@ export function CallButton({
 
   return (
     <motion.div
+      data-aw-react=""
       className={cn(base, "relative")}
       whileTap={{ scale: 0.96 }}
       transition={{ type: "spring", stiffness: 400, damping: 22 }}
     >
-      <Link href={href} aria-label={label} className="absolute inset-0 z-10 rounded-full" />
+      <Link href={href} aria-label={shown} className="absolute inset-0 z-10 rounded-full" />
       {inner}
     </motion.div>
   );

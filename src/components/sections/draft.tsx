@@ -69,7 +69,7 @@ function Preview({ name, sector, style }: { name: string; sector: SectorKey; sty
         <span className="h-2.5 w-2.5 rounded-full bg-border" />
         <span className="h-2.5 w-2.5 rounded-full bg-border" />
         <span className="h-2.5 w-2.5 rounded-full bg-border" />
-        <span className="ml-3 truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+        <span translate="no" className="ml-3 truncate font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
           {toSlug(name)}.it
         </span>
       </div>
@@ -86,7 +86,8 @@ function Preview({ name, sector, style }: { name: string; sector: SectorKey; sty
         >
           {/* header del negozio */}
           <div className="flex items-center justify-between gap-4">
-            <span className={cn("truncate font-heading text-lg leading-none", style === "audace" && "uppercase tracking-tight")}>
+            {/* il nome digitato dal visitatore non va mai tradotto */}
+            <span translate={name.trim() ? "no" : undefined} className={cn("truncate font-heading text-lg leading-none", style === "audace" && "uppercase tracking-tight")}>
               {shopName}
             </span>
             <span className="flex items-center gap-3">

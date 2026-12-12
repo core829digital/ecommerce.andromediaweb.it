@@ -34,7 +34,6 @@ export const site = {
   },
   socials: [
     { name: "Facebook", href: "https://www.facebook.com/andromediaweb.it/", icon: "facebook" },
-    { name: "X", href: "https://x.com/andromediaweb_/", icon: "x-social" },
     { name: "Instagram", href: "https://www.instagram.com/andromediaweb_/", icon: "instagram" },
     { name: "LinkedIn", href: "https://www.linkedin.com/company/andromedia-web/", icon: "linkedin" },
   ],
@@ -153,8 +152,22 @@ export const cases: { microLabel: string; title: string[]; items: CaseStudy[] } 
       did: ["Consulenza marketing dedicata", "Programma E-Commerce Growth", "Grafiche e comunicazione", "Mail professionale"],
       tags: ["Marketing", "Grafiche"],
     },
-    // Riverbero Records: la card compare subito (risultato fornito); l'immagine va in /public/works/riverbero-records.jpg.
-    { name: "Riverbero Records", image: "/works/riverbero-records.jpg", summary: "+18k€ di fatturato in 6 mesi nel 2026" },
+    {
+      name: "Riverbero Records",
+      // Il dominio riverberorecords.com non esiste (NXDOMAIN); il negozio Riverbero Records è riverberorecords.it.
+      url: "https://riverberorecords.it",
+      domain: "riverberorecords.it",
+      image: "/works/riverbero-records.jpg",
+      tagline: "Studio di produzione e registrazione in Toscana",
+      summary: "+18k€ di fatturato in 6 mesi nel 2026",
+      did: [
+        "Programma E-Commerce Growth",
+        "Consulenza marketing dedicata",
+        "Strategia lead, newsletter, SEO",
+        "Contenuti, social media, sponsorizzazioni",
+      ],
+      tags: ["Ads", "E-commerce", "Social", "Marketing"],
+    },
     // Nuovi casi: compaiono quando esiste l'immagine (file in /public/works/…) e vanno completati con testi e risultati.
     { name: "Mountain Lab", image: "/works/mountain-lab.jpg" },
     { name: "DB Young", image: "/works/db-young.jpg" },

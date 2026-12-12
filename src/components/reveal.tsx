@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
+import { useAutoTranslated } from "@/lib/auto-translate";
 
 interface RevealProps {
   children: ReactNode;
@@ -51,13 +52,15 @@ export function RevealWords({
   delay?: number;
 }) {
   const reduce = useReducedMotion();
-  const words = text.split(" ");
-  if (reduce) return <span className={className}>{text}</span>;
+  // ogni parola è un nodo a sé: la traduzione avviene qui, sul titolo intero (data-aw-react lo esclude dal motore DOM)
+  const shown = useAutoTranslated(text);
+  const words = shown.split(" ");
+  if (reduce) return <span className={className} data-aw-react="">{shown}</span>;
 
   return (
     // Il trigger è sul contenitore visibile: le parole nascoste dall'overflow
     // non intersecano mai il viewport e non avvierebbero l'animazione.
-    <motion.span className={className} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-10% 0px" }}>
+    <motion.span className={className} data-aw-react="" initial="hidden" whileInView="show" viewport={{ once: true, margin: "-10% 0px" }}>
       {words.map((w, i) => (
         <span
           key={i}

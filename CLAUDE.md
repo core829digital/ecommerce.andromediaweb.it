@@ -57,7 +57,7 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 2. `Marquee` — fascia scorrevole dei servizi, allineata alle card delle leve (include "Valore alle recensioni" e "GEO/ADS AI"; sottotitolo dell'hero: "…email e GEO/ADS AI in un'unica orbita di crescita.").
 3. `About` (`#chi-siamo`) — stat "24+ Brand che ci hanno scelto"; marquee loghi partner.
 4. `Levers` (`#leve`) — 8 card a scorrimento ORIZZONTALE (schema dei Servizi di andromediaweb.it): desktop = sezione `sticky` alta `100svh + distanza del binario`, binario `translateX` guidato da `scrollYProgress`, barra di avanzamento; mobile = carosello nativo con `snap-x` e `data-lenis-prevent`; `prefers-reduced-motion` = griglia statica. Card: "Email & automazioni" (incremento acquisti da clienti di ritorno), "Valore alle recensioni" (icona star), "GEO/ADS AI".
-5. `Cases` (`#casi`) — "Progetti e Case Study di Successo": card **impilate in `sticky`** che si coprono mentre si scorre (stessa animazione della sezione Lavori di andromediaweb.it, `ScrollWorks`: `top: calc(84px + i*16px)`, immagine a sinistra, testo a destra, "01 / 03", segnaposto numerato senza immagine). Immagini a colori. La `summary` è il RISULTATO: Dottor Canapa "+138k€ solo dalle vendite online nel 2023", QuartoAtto "+4k€ in 3 mesi dalle vendite online nel 2025", Riverbero Records "+18k€ di fatturato in 6 mesi nel 2026". Nelle voci "Programma E-Commerce Growth" (al posto di "Intelligenza artificiale") e nessun tag "AI". Card compatta su mobile (≤ 560px) per restare intera nella finestra mentre è fissata.
+5. `Cases` (`#casi`) — "Progetti e Case Study di Successo": card **impilate in `sticky`** che si coprono mentre si scorre (stessa animazione della sezione Lavori di andromediaweb.it, `ScrollWorks`: `top: calc(84px + i*16px)`, immagine a sinistra, testo a destra, "01 / 03", segnaposto numerato senza immagine). Immagini a colori. La `summary` è il RISULTATO: Dottor Canapa "+138k€ solo dalle vendite online nel 2023", QuartoAtto "+4k€ in 3 mesi dalle vendite online nel 2025", Riverbero Records "+18k€ di fatturato in 6 mesi nel 2026". Nelle voci "Programma E-Commerce Growth" (al posto di "Intelligenza artificiale") e nessun tag "AI". Scheda **Riverbero Records** (12/12/2026): chip in alto a sinistra `riverberorecords.it` (il `.com` richiesto non esiste: NXDOMAIN; il negozio è il `.it`), introduzione "Studio di produzione e registrazione in Toscana", 4 voci (Programma E-Commerce Growth · Consulenza marketing dedicata · Strategia lead, newsletter, SEO · Contenuti, social media, sponsorizzazioni) e tag Ads / E-commerce / Social / Marketing. Card compatta su mobile (≤ 560px) per restare intera nella finestra mentre è fissata.
 6. `Draft` (`#bozza`) — "Ti regaliamo la bozza del tuo e-commerce": nome shop + settore + stile → anteprima live; CTA WhatsApp con messaggio precompilato. L'anteprima cambia COLORI per settore (`draft.sectors[].colors`, applicati come variabili CSS `--background/--foreground/--muted/--muted-foreground/--border` solo dentro l'anteprima): Moda bianco, Food & beverage blu, Beauty beige, Casa & arredo marrone, Altro neutro. La parola "gratis" nel testo è evidenziata (`draft.bodyHighlight`, pillola nera).
 7. `DevNote` — CTA "Scopri lo sviluppo" → WhatsApp `+393516728359`: pulsante **verde WhatsApp** (`#25D366`, hover `#1EBE5A`, testo bianco, icona whatsapp). Unica eccezione alla palette monocromatica, richiesta dal committente.
 8. `GrowthDemo` — disclaimer "Simulazione a scopo dimostrativo."
@@ -73,6 +73,22 @@ Leggere prima di qualsiasi modifica. Aggiornare questo file a ogni cambiamento s
 17. `WhatsappBanner` — "Hai qualche domanda? Parliamone su WhatsApp".
 
 Sezione **rimossa**: "Quattro orbite attorno al tuo shop" (`method.tsx` eliminato, voce "Metodo" tolta dal menu).
+
+## Social e icone (12/12/2026)
+
+- Footer: solo Facebook, Instagram, LinkedIn (**X/Twitter rimosso** dai dati e dai meta: niente `twitter:site`).
+- Icone social = glifi ufficiali pieni (Bootstrap Icons 1.13, MIT) in `components/icons.tsx` → `BRANDS` (viewBox 16, `fill=currentColor`); tutte le altre icone restano a tratto 1.5.
+
+## Lingue — traduzione automatica (12/12/2026)
+
+Stesse 8 lingue di andromediaweb.it: **it · en · es · fr · sv · ro · nl · ru** (selettore "Lingua" nel footer, `components/language-switcher.tsx`).
+- Motore `src/lib/auto-translate.ts` (copia di quello del sito principale: tenere i due file allineati). Traduce il DOM nel browser con l'endpoint pubblico di Google Translate (`translate.googleapis.com`, ammesso in `connect-src` della CSP in `next.config.ts`), cache in `sessionStorage`, lingua in `localStorage["aw-lang"]`, ricarica al cambio lingua. Italiano = nessuna richiesta.
+- Robustezza: una sola passata alla volta; marcatori `[[n]]` validati (ordine 0..n-1), altrimenti il gruppo viene diviso a metà fino alla singola stringa; 3 nuovi tentativi se la rete fallisce.
+- `OVERRIDES`: traduzioni curate per etichette brevi ambigue ("Prenota call", "Lavori").
+- Testi che React divide in nodi (lettere del `CallButton`, parole di `RevealWords`): li traduce il hook `useAutoTranslated` a frase intera e il contenitore porta `data-aw-react` (escluso dal motore DOM).
+- Mai tradotti: `translate="no"` su nomi dei case study e domini, loghi partner, nome shop digitato nella bozza (e lo slug `.it` derivato). `select/option` del modulo contatti SÌ tradotti (i `value` restano in italiano per il backend).
+- Dopo aver aggiunto nuovo copy: nessuna azione, si traduce da solo; per una frase tradotta male aggiungere una riga a `OVERRIDES`.
+- Privacy: il testo pubblico della pagina va a Google solo se il visitatore sceglie una lingua ≠ italiano (dichiarato nella Cookie Policy di andromediaweb.it).
 
 ## Asset condizionali (nessuna immagine rotta)
 

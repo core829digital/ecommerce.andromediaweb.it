@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     title,
     description: site.description,
   },
-  twitter: { card: "summary_large_image", title, description: site.description, site: "@andromediaweb_" },
+  twitter: { card: "summary_large_image", title, description: site.description },
   formatDetection: { telephone: false, address: false, email: false },
 };
 

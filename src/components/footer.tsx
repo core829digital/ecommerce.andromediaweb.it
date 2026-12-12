@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "@/components/icons";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { LogoWordmark } from "@/components/logo";
 import { footer, nav, site } from "@/lib/content";
 
@@ -14,6 +15,7 @@ export function Footer({ base = "" }: { base?: string }) {
           <div className="space-y-3 md:col-span-1">
             <LogoWordmark className="h-auto w-[130px] max-w-full object-contain md:w-[150px]" />
             <p className="text-xs leading-relaxed text-muted-foreground">{footer.tagline}</p>
+            <LanguageSwitcher />
           </div>
 
           <div className="space-y-3">
