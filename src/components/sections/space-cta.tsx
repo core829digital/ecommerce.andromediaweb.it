@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { CallButton } from "@/components/call-button";
 import { space } from "@/lib/content";
+import { useAutoTranslatedLines } from "@/lib/auto-translate";
 
 const stars = Array.from({ length: 42 }, (_, i) => ({
   x: (i * 37.7) % 100,
@@ -19,6 +20,7 @@ export function SpaceCta() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const titleOpacity = useTransform(scrollYProgress, [0.25, 0.5, 0.8], [0, 1, 1]);
   const titleY = useTransform(scrollYProgress, [0.25, 0.55], [40, 0]);
+  const [titleA, titleB] = useAutoTranslatedLines([space.titleA, space.titleB]);
 
   return (
     <div ref={ref} className={reduce ? "relative" : "relative h-[200vh]"}>
@@ -35,10 +37,10 @@ export function SpaceCta() {
           ))}
         </div>
         <motion.div style={reduce ? undefined : { opacity: titleOpacity, y: titleY }} className="relative z-10 flex flex-col items-center text-center">
-          <h2 className="font-heading text-[2.6rem] leading-[1.05] md:text-[4rem]">
-            {space.titleA}
+          <h2 data-aw-react="" className="font-heading text-[2.6rem] leading-[1.05] md:text-[4rem]">
+            {titleA}
             <br />
-            <span className="text-muted-foreground">{space.titleB}</span>
+            <span className="text-muted-foreground">{titleB}</span>
           </h2>
           <CallButton label={space.button} href="#contatti" className="mt-10 h-14 px-9" />
         </motion.div>

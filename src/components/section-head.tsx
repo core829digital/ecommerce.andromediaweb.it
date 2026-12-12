@@ -1,4 +1,7 @@
+"use client";
+
 import { Reveal, RevealWords } from "@/components/reveal";
+import { useAutoTranslatedLines } from "@/lib/auto-translate";
 import { cn } from "@/lib/utils";
 
 /** Intestazione di sezione: micro-label + titolo su due righe (seconda in grigio). */
@@ -13,6 +16,8 @@ export function SectionHead({
   className?: string;
   align?: "left" | "center";
 }) {
+  // la frase intera viene tradotta insieme e poi ridistribuita sulle due righe
+  const lines = useAutoTranslatedLines(title);
   return (
     <div className={cn(align === "center" && "text-center", className)}>
       <Reveal>
@@ -22,8 +27,8 @@ export function SectionHead({
         </p>
       </Reveal>
       <h2 className="mt-5 font-heading text-[2.1rem] leading-[1.02] md:text-[3.4rem] lg:text-[4rem]">
-        <RevealWords text={title[0]} className="block" />
-        {title[1] && <RevealWords text={title[1]} className="block text-muted-foreground" delay={0.12} />}
+        <RevealWords text={lines[0]} className="block" autoTranslate={false} />
+        {title[1] && <RevealWords text={lines[1]} className="block text-muted-foreground" delay={0.12} autoTranslate={false} />}
       </h2>
     </div>
   );

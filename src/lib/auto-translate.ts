@@ -44,17 +44,61 @@ const translatedNodes = new WeakMap<Text, string>();
 const translatedAttrs = new WeakMap<Element, Map<string, string>>();
 
 /**
- * Traduzioni curate per le poche etichette brevi che il traduttore automatico interpreta male
- * senza contesto (es. "Prenota call" → "Заказ книг" in russo). Hanno la precedenza sulla cache.
+ * Traduzioni curate per le frasi che il traduttore automatico interpreta male senza contesto
+ * (es. "Prenota call" → "Заказ книг" in russo; "Un giorno o giorno uno?" → "Un giorno o un giorno?").
+ * Chiave = testo italiano esatto (per i titoli a due righe: le righe unite da uno spazio).
+ * Hanno la precedenza sulla cache.
  */
 const OVERRIDES: Partial<Record<SiteLang, Record<string, string>>> = {
-  en: { "Prenota call": "Book a call", Lavori: "Work" },
-  es: { "Prenota call": "Reservar una llamada", Lavori: "Proyectos" },
-  fr: { "Prenota call": "Réserver un appel", Lavori: "Réalisations" },
-  sv: { "Prenota call": "Boka ett samtal", Lavori: "Projekt" },
-  ro: { "Prenota call": "Programează un apel", Lavori: "Proiecte" },
-  nl: { "Prenota call": "Plan een gesprek", Lavori: "Projecten" },
-  ru: { "Prenota call": "Записаться на звонок", Lavori: "Проекты" },
+  en: {
+    "Prenota call": "Book a call",
+    Lavori: "Work",
+    "Un giorno o giorno uno?": "One day or day one?",
+    "Partire è semplice. Bastano tre tappe.": "Getting started is simple. Just three steps.",
+    "Soddisfatti o continuiamo gratis finché non otteniamo risultati": "Satisfied, or we keep working for free until we get results",
+  },
+  es: {
+    "Prenota call": "Reservar una llamada",
+    Lavori: "Proyectos",
+    "Un giorno o giorno uno?": "¿Algún día o el día uno?",
+    "Partire è semplice. Bastano tre tappe.": "Empezar es sencillo. Bastan tres pasos.",
+    "Soddisfatti o continuiamo gratis finché non otteniamo risultati": "Satisfecho, o seguimos gratis hasta conseguir resultados",
+  },
+  fr: {
+    "Prenota call": "Réserver un appel",
+    Lavori: "Réalisations",
+    "Un giorno o giorno uno?": "Un jour ou le jour un ?",
+    "Partire è semplice. Bastano tre tappe.": "Démarrer est simple. Trois étapes suffisent.",
+    "Soddisfatti o continuiamo gratis finché non otteniamo risultati": "Satisfait, ou nous continuons gratuitement jusqu'aux résultats",
+  },
+  sv: {
+    "Prenota call": "Boka ett samtal",
+    Lavori: "Projekt",
+    "Un giorno o giorno uno?": "Någon dag eller dag ett?",
+    "Partire è semplice. Bastano tre tappe.": "Att komma igång är enkelt. Tre steg räcker.",
+    "Soddisfatti o continuiamo gratis finché non otteniamo risultati": "Nöjd, eller så fortsätter vi gratis tills vi når resultat",
+  },
+  ro: {
+    "Prenota call": "Programează un apel",
+    Lavori: "Proiecte",
+    "Un giorno o giorno uno?": "Într-o zi sau ziua unu?",
+    "Partire è semplice. Bastano tre tappe.": "Startul este simplu. Sunt suficiente trei etape.",
+    "Soddisfatti o continuiamo gratis finché non otteniamo risultati": "Mulțumit, sau continuăm gratuit până obținem rezultate",
+  },
+  nl: {
+    "Prenota call": "Plan een gesprek",
+    Lavori: "Projecten",
+    "Un giorno o giorno uno?": "Ooit of dag één?",
+    "Partire è semplice. Bastano tre tappe.": "Beginnen is eenvoudig. Drie stappen zijn genoeg.",
+    "Soddisfatti o continuiamo gratis finché non otteniamo risultati": "Tevreden, of we gaan gratis door tot er resultaat is",
+  },
+  ru: {
+    "Prenota call": "Записаться на звонок",
+    Lavori: "Проекты",
+    "Un giorno o giorno uno?": "Когда-нибудь или с первого дня?",
+    "Partire è semplice. Bastano tre tappe.": "Начать просто. Достаточно трёх шагов.",
+    "Soddisfatti o continuiamo gratis finché non otteniamo risultati": "Довольны — или мы продолжаем бесплатно, пока не получим результат",
+  },
 };
 
 function storageKey(lang: SiteLang) {
@@ -113,7 +157,8 @@ function chunkTexts(texts: string[]): string[][] {
   return chunks;
 }
 
-function parseTranslation(output: string, count: number): Map<number, string> {
+function parseTranslation(output: string, texts: string[]): Map<number, string> {
+  const count = texts.length;
   const pieces = new Map<number, string>();
   const order: number[] = [];
   let cursor = 0;
@@ -133,6 +178,12 @@ function parseTranslation(output: string, count: number): Map<number, string> {
   // o spostato qualcuno, i testi verrebbero assegnati ai nodi sbagliati. In quel caso si scarta tutto
   // (il chiamante divide il gruppo e riprova).
   if (order.length !== count || order.some((n, i) => n !== i)) return new Map();
+  // Un pezzo ridotto a sola punteggiatura mentre l'originale aveva parole: Google ha fuso due voci
+  // adiacenti nella prima. Si scarta e si divide il gruppo, così ogni voce viene tradotta da sola.
+  for (let i = 0; i < count; i++) {
+    // \p{L}: la traduzione può essere in cirillico (russo) o altri alfabeti, non solo latino
+    if (HAS_LETTERS.test(texts[i]) && !/\p{L}/u.test(pieces.get(i) ?? "")) return new Map();
+  }
   return pieces;
 }
 
@@ -170,7 +221,7 @@ async function translateChunk(texts: string[], lang: SiteLang): Promise<Map<numb
   const output = await fetchTranslation(texts.map((text, i) => `[[${i}]] ${text}`).join(" "), lang);
   if (output === null) return new Map();
 
-  const parsed = parseTranslation(output, texts.length);
+  const parsed = parseTranslation(output, texts);
   if (parsed.size) return parsed;
 
   const mid = Math.ceil(texts.length / 2);
@@ -394,7 +445,7 @@ function flush() {
  * e sempre sul server / al primo render: l'idratazione resta identica all'HTML statico).
  * Le richieste dei vari componenti vengono raggruppate in un solo batch.
  */
-export function useAutoTranslated(text: string): string {
+export function useAutoTranslated(text: string, enabled = true): string {
   const lang = useSyncExternalStore(
     subscribe,
     () => activeLang,
@@ -402,15 +453,43 @@ export function useAutoTranslated(text: string): string {
   );
   const shown = useSyncExternalStore(
     subscribe,
-    () => (activeLang ? (getCache(activeLang).get(text) ?? text) : text),
+    () => (enabled && activeLang ? (getCache(activeLang).get(text) ?? text) : text),
     () => text
   );
 
   useEffect(() => {
-    if (!lang || !HAS_LETTERS.test(text) || getCache(lang).has(text)) return;
+    if (!enabled || !lang || !HAS_LETTERS.test(text) || getCache(lang).has(text)) return;
     pending.add(text);
     if (flushTimer === null) flushTimer = window.setTimeout(flush, 40);
-  }, [lang, text]);
+  }, [enabled, lang, text]);
 
   return shown;
+}
+
+/**
+ * Titoli spezzati su due righe a metà frase ("Fai crescere" / "il tuo e‑commerce."): tradotti a
+ * frammenti vengono male (Google fonde o perde pezzi). Si traduce la frase intera e la si
+ * ridistribuisce sulle due righe in proporzione alla lunghezza originale, così la seconda riga
+ * (in grigio) resta tale. Con l'italiano restituisce le righe originali.
+ */
+export function useAutoTranslatedLines(lines: readonly string[]): string[] {
+  const joined = lines.join(" ");
+  const shown = useAutoTranslated(joined);
+  if (shown === joined || lines.length !== 2) return [...lines];
+
+  const words = shown.split(" ");
+  if (words.length < 2) return [shown, ""];
+  const target = (shown.length * lines[0].length) / (lines[0].length + lines[1].length);
+  let best = 1;
+  let bestGap = Infinity;
+  let chars = 0;
+  for (let k = 1; k < words.length; k++) {
+    chars += words[k - 1].length + 1;
+    const gap = Math.abs(chars - 1 - target);
+    if (gap < bestGap) {
+      bestGap = gap;
+      best = k;
+    }
+  }
+  return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
 }

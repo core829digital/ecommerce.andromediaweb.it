@@ -46,14 +46,17 @@ export function RevealWords({
   text,
   className,
   delay = 0,
+  autoTranslate = true,
 }: {
   text: string;
   className?: string;
   delay?: number;
+  /** false quando `text` è già stato tradotto dal chiamante (titoli a due righe: `useAutoTranslatedLines`). */
+  autoTranslate?: boolean;
 }) {
   const reduce = useReducedMotion();
   // ogni parola è un nodo a sé: la traduzione avviene qui, sul titolo intero (data-aw-react lo esclude dal motore DOM)
-  const shown = useAutoTranslated(text);
+  const shown = useAutoTranslated(text, autoTranslate);
   const words = shown.split(" ");
   if (reduce) return <span className={className} data-aw-react="">{shown}</span>;
 

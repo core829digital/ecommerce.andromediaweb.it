@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { Icon } from "@/components/icons";
 import { CallButton } from "@/components/call-button";
 import { hero, offers, site } from "@/lib/content";
+import { useAutoTranslatedLines } from "@/lib/auto-translate";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -18,6 +19,8 @@ export function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "-14%"]);
   const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  // il titolo è una frase spezzata su due righe: si traduce intero (vedi useAutoTranslatedLines)
+  const titleLines = useAutoTranslatedLines([hero.titleA, hero.titleB]);
 
   return (
     <section id="top" ref={ref} className="relative flex min-h-svh flex-col overflow-hidden bg-background">
@@ -40,9 +43,9 @@ export function Hero() {
           <span className="font-mono text-[10px] uppercase tracking-[0.22em]">{hero.microLabel}</span>
         </motion.p>
 
-        <h1 className="font-heading text-[11.5vw] leading-[0.95] tracking-tight sm:text-[3.6rem] md:text-[4.8rem] lg:text-[6rem]">
-          {[hero.titleA, hero.titleB].map((line, i) => (
-            <span key={line} className="-mb-[0.18em] block overflow-hidden pb-[0.18em]">
+        <h1 data-aw-react="" className="font-heading text-[11.5vw] leading-[0.95] tracking-tight sm:text-[3.6rem] md:text-[4.8rem] lg:text-[6rem]">
+          {titleLines.map((line, i) => (
+            <span key={i} className="-mb-[0.18em] block overflow-hidden pb-[0.18em]">
               <motion.span
                 className={i === 1 ? "block text-muted-foreground" : "block"}
                 initial={reduce ? false : { y: "135%" }}
