@@ -1,7 +1,8 @@
 import { Icon, type IconName } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LogoWordmark } from "@/components/logo";
-import { footer, nav, site } from "@/lib/content";
+import { OpenConsentButton } from "@/components/cookie-banner";
+import { cookieBanner, footer, nav, site } from "@/lib/content";
 
 /**
  * Footer con la stessa struttura di andromediaweb.it (senza newsletter).
@@ -51,6 +52,11 @@ export function Footer({ base = "" }: { base?: string }) {
                   </a>
                 </li>
               ))}
+              <li>
+                <OpenConsentButton className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+                  {cookieBanner.footerLink}
+                </OpenConsentButton>
+              </li>
             </ul>
           </div>
 

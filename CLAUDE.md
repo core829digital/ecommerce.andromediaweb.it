@@ -92,6 +92,14 @@ Stesse 8 lingue di andromediaweb.it: **it · en · es · fr · sv · ro · nl ·
 - Dopo aver aggiunto nuovo copy: nessuna azione, si traduce da solo; per una frase tradotta male aggiungere una riga a `OVERRIDES`.
 - Privacy: il testo pubblico della pagina va a Google solo se il visitatore sceglie una lingua ≠ italiano (dichiarato nella Cookie Policy di andromediaweb.it).
 
+## Google Analytics 4 e consenso cookie (22/12/2026)
+
+- ID `G-XET4K5KC4D` (fornito dal collaboratore; stesso del sito principale), predefinito in `src/lib/analytics.ts`; `NEXT_PUBLIC_GA_ID` su Vercel lo sostituisce, stringa vuota = disattivato.
+- Lo snippet inviato dal collaboratore usava `gtm.js` con un ID `G-…` (non funziona: è per Tag Manager `GTM-…`) e sarebbe partito senza consenso. Qui si usa `gtag.js` ufficiale, caricato da `components/google-analytics.tsx` **solo dopo il consenso**, con segnali pubblicitari e personalizzazione disattivati; revoca dal footer ("Preferenze cookie") → `ga-disable-<ID>`.
+- Banner `components/cookie-banner.tsx` (copia di quello di andromediaweb.it: Accetta tutto / Solo necessari / Personalizza), stato in `lib/consent.ts` (`localStorage["aw-cookie-consent"]`, per origine: il consenso del sito principale non vale qui). Testi in `content.ts → cookieBanner` (si traducono con il motore delle lingue). Montati nel root layout, quindi su tutte le pagine; link alle policy = quelle di andromediaweb.it.
+- CSP (`next.config.ts`): ammessi `googletagmanager.com` (script, img, connect) e `google-analytics.com` / `*.analytics.google.com` (connect, img). Senza questa riga Google verrebbe bloccato.
+- Verifica: senza scelta o con "Solo necessari" nessuna richiesta verso Google; con "Accetta tutto" partono `gtag/js` e `g/collect`.
+
 ## Asset condizionali (nessuna immagine rotta)
 
 `src/lib/assets.ts → publicAssetExists(src)` controlla al build se il file esiste in `/public`.

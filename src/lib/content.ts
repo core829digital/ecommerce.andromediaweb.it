@@ -426,3 +426,27 @@ export const analysis = {
 export const footer = {
   tagline: "Andromedia Web per gli shop online: visibilità, campagne, conversioni e fidelizzazione per far crescere il fatturato.",
 };
+
+/** Banner del consenso cookie (Google Analytics 4 solo con il consenso). */
+export const cookieBanner = {
+  aria: "Preferenze privacy e cookie",
+  microLabel: "Privacy",
+  title: "Ti serviamo, non ti inseguiamo",
+  bodyBefore: "Su questa pagina usiamo solo strumenti tecnici e —",
+  bodyStrong: "solo con il tuo consenso",
+  bodyAfter: " — Google Analytics per misurare traffico e contatti. Nessun cookie pubblicitario o di profilazione.",
+  moreInfo: "Maggiori informazioni:",
+  acceptAll: "Accetta tutto",
+  onlyNecessary: "Solo necessari",
+  customize: "Personalizza",
+  prefsLabel: "Preferenze",
+  prefsTitle: "Le tue scelte",
+  technicalTitle: "Tecnici e funzionali",
+  technicalBody: "Preferenza tema chiaro/scuro e lingua scelta. Sempre attivi: sono necessari al funzionamento.",
+  measurementTitle: "Misurazione",
+  measurementBody:
+    "Google Analytics 4 (traffico e contatti ricevuti): imposta cookie di Google, senza segnali pubblicitari né personalizzazione degli annunci.",
+  save: "Salva preferenze",
+  back: "Indietro",
+  footerLink: "Preferenze cookie",
+} as const;
